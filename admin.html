@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>BINARY FX · Admin</title>
+<style>
+:root{
+  --bg:#0A0D14; --card:#121826; --border:#1F293D; --border-soft:rgba(31,41,61,.6);
+  --cyan:#00F0FF; --cyan-dim:rgba(0,240,255,.09); --green:#00E676; --green-dim:rgba(0,230,118,.1);
+  --red:#FF3B5C; --red-dim:rgba(255,59,92,.1); --amber:#FFB547;
+  --white:#F2F6FC; --text:#C7D2E4; --muted:#8EA3BF; --muted-2:#5E7191;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit}
+.mono{font-family:var(--mono)}
+a{color:var(--cyan);text-decoration:none}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#25334d;border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- gate ---------- */
+#gate{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--bg);z-index:200}
+#gate .g-logo{font-family:var(--mono);font-weight:800;letter-spacing:.18em;color:var(--white);font-size:1.05rem}
+#gate .g-logo b{color:var(--cyan)}
+#gate .g-sub{font-size:.78rem;color:var(--muted)}
+.gdot{width:9px;height:9px;border-radius:50%;background:var(--cyan);animation:gblink 1.1s ease-in-out infinite}
+@keyframes gblink{0%,100%{opacity:1}50%{opacity:.25}}
+#app{display:none}
+
+/* ---------- shell ---------- */
+.shell{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;background:#0C101A;border-right:1px solid var(--border);display:flex;flex-direction:column;padding:18px 14px;gap:6px;z-index:60}
+.sb-brand{display:flex;align-items:center;gap:10px;padding:6px 8px 16px}
+.sb-brand .bx{font-family:var(--mono);font-weight:800;font-size:.92rem;letter-spacing:.14em;color:var(--white)}
+.sb-brand .bx b{color:var(--cyan)}
+.sb-badge{font-family:var(--mono);font-size:.56rem;font-weight:800;letter-spacing:.14em;color:var(--bg);background:var(--cyan);border-radius:5px;padding:3px 7px}
+.sb-label{font-family:var(--mono);font-size:.58rem;font-weight:800;letter-spacing:.16em;color:var(--muted-2);padding:12px 10px 4px}
+.tab{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:10px 12px;color:var(--muted);font-size:.86rem;font-weight:600;transition:all .18s var(--ease)}
+.tab svg{width:16px;height:16px;flex:0 0 16px}
+.tab:hover{color:var(--white);background:rgba(31,41,61,.35)}
+.tab.on{color:var(--cyan);background:var(--cyan-dim);border-color:rgba(0,240,255,.35)}
+.tab .t-n{margin-left:auto;font-family:var(--mono);font-size:.62rem;color:var(--muted-2)}
+.tab.on .t-n{color:var(--cyan)}
+.sb-foot{margin-top:auto;padding:10px;border-top:1px solid var(--border-soft);font-size:.68rem;color:var(--muted-2);font-family:var(--mono);line-height:1.7}
+.sb-foot .ok{color:var(--green)}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:12px 22px;background:rgba(10,13,20,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.tb-burger{display:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--border);background:rgba(18,24,38,.6);flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.tb-burger span{width:16px;height:2px;background:var(--white);border-radius:2px}
+.tb-title{font-family:var(--mono);font-weight:800;font-size:.9rem;letter-spacing:.1em;color:var(--white)}
+.tb-title b{color:var(--cyan)}
+.tb-adm{font-family:var(--mono);font-size:.58rem;font-weight:800;letter-spacing:.14em;color:var(--cyan);background:var(--cyan-dim);border:1px solid rgba(0,240,255,.35);border-radius:6px;padding:3px 8px}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:10px;min-width:0}
+.tb-mail{font-family:var(--mono);font-size:.72rem;color:var(--muted);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avatar{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,rgba(0,240,255,.25),rgba(0,230,118,.18));border:1px solid rgba(0,240,255,.4);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:800;font-size:.72rem;color:var(--cyan);flex:0 0 34px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:9px;font-weight:700;font-size:.76rem;padding:9px 14px;border:1px solid var(--border);background:var(--card);color:var(--white);transition:all .18s var(--ease);white-space:nowrap}
+.btn:hover{border-color:rgba(0,240,255,.5)}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--cyan-dim);border-color:rgba(0,240,255,.5);color:var(--cyan)}
+.btn.warn{background:var(--red-dim);border-color:rgba(255,59,92,.5);color:var(--red)}
+.btn.ok{background:var(--green-dim);border-color:rgba(0,230,118,.5);color:var(--green)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn svg{width:13px;height:13px}
+.content{padding:22px;max-width:1280px;width:100%}
+
+/* ---------- panels / cards ---------- */
+.view{display:none}
+.view.on{display:block}
+.v-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.v-title{font-size:1.15rem;font-weight:800;color:var(--white);letter-spacing:-.01em}
+.v-sub{font-size:.76rem;color:var(--muted);margin-top:3px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.f-input{flex:1 1 180px;min-width:150px;height:38px;border-radius:9px;border:1px solid var(--border);background:#0D1220;color:var(--white);padding:0 12px;font-size:.8rem;outline:none}
+.f-input:focus{border-color:rgba(0,240,255,.55)}
+.f-input::placeholder{color:var(--muted-2)}
+.f-select{height:38px;border-radius:9px;border:1px solid var(--border);background:#0D1220;color:var(--text);padding:0 10px;font-size:.76rem;outline:none;-webkit-appearance:none;appearance:none}
+.f-select:focus{border-color:rgba(0,240,255,.55)}
+
+/* KPI grid: 2x2 mobile -> 4x1 desktop */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+@media(min-width:1024px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;min-width:0;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;inset:0 auto auto 0;width:100%;height:2px;background:linear-gradient(90deg,var(--accent,#00F0FF),transparent)}
+.kpi .k-lbl{font-family:var(--mono);font-size:.6rem;font-weight:800;letter-spacing:.14em;color:var(--muted-2);text-transform:uppercase}
+.kpi .k-val{font-family:var(--mono);font-weight:800;font-size:clamp(1.15rem,3.4vw,1.5rem);color:var(--white);margin-top:8px;white-space:nowrap}
+.kpi .k-sub{font-size:.68rem;color:var(--muted);margin-top:7px;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .k-sub b{color:var(--cyan);font-weight:700}
+.kpi.g::before{background:linear-gradient(90deg,var(--green),transparent)}
+.kpi.r::before{background:linear-gradient(90deg,var(--red),transparent)}
+
+/* skeleton + error */
+.sk{border-radius:9px;background:linear-gradient(100deg,#141b2b 40%,#1d2740 50%,#141b2b 60%);background-size:200% 100%;animation:shine 1.15s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+.kpi .sk{height:26px;width:70%;margin-top:8px}
+.kpi .sk.s2{height:12px;width:50%;margin-top:9px}
+.err-card{border:1px solid rgba(255,59,92,.45);background:var(--red-dim);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;margin-bottom:16px}
+.err-card .e-t{color:var(--red);font-weight:800;font-size:.85rem}
+.err-card .e-m{color:var(--text);font-size:.76rem;font-family:var(--mono);word-break:break-word}
+
+/* lists / tables */
+.rows{display:flex;flex-direction:column;gap:9px}
+.row{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px 15px;min-width:0}
+.r-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0}
+.r-mail{font-family:var(--mono);font-size:.78rem;color:var(--white);font-weight:600;word-break:break-all;min-width:0}
+.r-amt{margin-left:auto;font-family:var(--mono);font-weight:800;color:var(--white);font-size:.82rem;white-space:nowrap}
+.r-amt.pos{color:var(--green)} .r-amt.neg{color:var(--red)}
+.r-meta{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-family:var(--mono);font-size:.66rem;color:var(--muted)}
+.r-meta span{white-space:nowrap}
+.r-meta b{color:var(--text);font-weight:700}
+.r-acts{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;font-family:var(--mono);font-size:.58rem;font-weight:800;letter-spacing:.08em;padding:3px 8px;border-radius:100px;border:1px solid;white-space:nowrap}
+.badge.demo{color:var(--cyan);background:var(--cyan-dim);border-color:rgba(0,240,255,.4)}
+.badge.live{color:var(--green);background:var(--green-dim);border-color:rgba(0,230,118,.4)}
+.badge.admin{color:var(--amber);background:rgba(255,181,71,.1);border-color:rgba(255,181,71,.4)}
+.badge.user{color:var(--muted);background:rgba(31,41,61,.4);border-color:var(--border)}
+.badge.susp{color:var(--red);background:var(--red-dim);border-color:rgba(255,59,92,.45)}
+.badge.act{color:var(--green);background:var(--green-dim);border-color:rgba(0,230,118,.4)}
+.badge.call{color:var(--green);background:var(--green-dim);border-color:rgba(0,230,118,.4)}
+.badge.put{color:var(--red);background:var(--red-dim);border-color:rgba(255,59,92,.45)}
+.badge.open{color:var(--cyan);background:var(--cyan-dim);border-color:rgba(0,240,255,.4)}
+.badge.won{color:var(--green);background:var(--green-dim);border-color:rgba(0,230,118,.4)}
+.badge.lost{color:var(--red);background:var(--red-dim);border-color:rgba(255,59,92,.45)}
+.badge.pend{color:var(--amber);background:rgba(255,181,71,.1);border-color:rgba(255,181,71,.4)}
+.badge.appr{color:var(--green);background:var(--green-dim);border-color:rgba(0,230,118,.4)}
+.badge.rej{color:var(--red);background:var(--red-dim);border-color:rgba(255,59,92,.45)}
+.badge.book{color:var(--muted);background:rgba(31,41,61,.4);border-color:var(--border)}
+.empty{padding:26px;text-align:center;color:var(--muted-2);font-size:.8rem;font-family:var(--mono)}
+.pill-count{font-family:var(--mono);font-size:.62rem;color:var(--cyan);background:var(--cyan-dim);border:1px solid rgba(0,240,255,.3);border-radius:100px;padding:4px 10px;white-space:nowrap}
+
+/* detail expansion (user profile) */
+.detail{margin-top:11px;border-top:1px dashed var(--border);padding-top:11px;display:none}
+.row.open .detail{display:block}
+.d-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 18px}
+.d-item{font-size:.7rem;color:var(--muted);font-family:var(--mono);min-width:0}
+.d-item b{display:block;color:var(--text);font-weight:700;font-size:.74rem;margin-top:2px;word-break:break-word}
+@media(max-width:480px){.d-grid{grid-template-columns:1fr}}
+
+/* recent activity */
+.act-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border-soft);min-width:0}
+.act-row:last-child{border-bottom:none}
+.act-ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.56rem;font-weight:800;flex:0 0 30px}
+.act-ic.su{background:var(--cyan-dim);color:var(--cyan)}
+.act-ic.tr{background:rgba(255,181,71,.1);color:var(--amber)}
+.act-ic.le{background:var(--green-dim);color:var(--green)}
+.act-main{min-width:0;flex:1}
+.act-t{font-size:.78rem;color:var(--white);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.act-m{font-family:var(--mono);font-size:.64rem;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act-amt{font-family:var(--mono);font-weight:800;font-size:.78rem;white-space:nowrap}
+.act-amt.pos{color:var(--green)} .act-amt.neg{color:var(--red)}
+
+/* settings */
+.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.set-grid{grid-template-columns:1fr}}
+.set-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border-soft);font-size:.78rem}
+.set-row:last-child{border-bottom:none}
+.set-row .s-k{color:var(--muted);font-family:var(--mono);font-size:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set-row .s-v{color:var(--white);font-family:var(--mono);font-weight:700;white-space:nowrap}
+.set-row .s-v.c{color:var(--cyan)} .set-row .s-v.g{color:var(--green)}
+
+/* modal + toast */
+.modal-bg{position:fixed;inset:0;background:rgba(5,8,14,.78);backdrop-filter:blur(6px);z-index:120;display:none;align-items:center;justify-content:center;padding:18px}
+.modal-bg.on{display:flex}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;width:100%;max-width:400px;max-height:86vh;overflow-y:auto}
+.m-title{font-weight:800;color:var(--white);font-size:.95rem;margin-bottom:4px}
+.m-sub{font-size:.72rem;color:var(--muted);margin-bottom:14px;font-family:var(--mono);word-break:break-all}
+.m-field{margin-bottom:12px}
+.m-field label{display:block;font-family:var(--mono);font-size:.6rem;font-weight:800;letter-spacing:.12em;color:var(--muted-2);text-transform:uppercase;margin-bottom:6px}
+.m-field input,.m-field textarea{width:100%;border-radius:9px;border:1px solid var(--border);background:#0D1220;color:var(--white);padding:10px 12px;font-size:.82rem;outline:none;font-family:var(--mono)}
+.m-field textarea{resize:vertical;min-height:60px}
+.m-field input:focus,.m-field textarea:focus{border-color:rgba(0,240,255,.55)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{height:38px;border-radius:9px;border:1px solid var(--border);background:#0D1220;color:var(--muted);font-family:var(--mono);font-weight:800;font-size:.7rem;letter-spacing:.08em}
+.seg button.on{color:var(--cyan);background:var(--cyan-dim);border-color:rgba(0,240,255,.5)}
+.seg button.on.lv{color:var(--green);background:var(--green-dim);border-color:rgba(0,230,118,.5)}
+.m-err{display:none;color:var(--red);font-size:.72rem;font-family:var(--mono);margin-bottom:10px}
+.m-err.on{display:block}
+.m-btns{display:flex;gap:9px;margin-top:6px}
+.m-btns .btn{flex:1}
+.toasts{position:fixed;right:16px;bottom:16px;z-index:300;display:flex;flex-direction:column;gap:9px;max-width:min(340px,calc(100vw - 32px))}
+.toast{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.5);animation:tin .3s var(--ease)}
+.toast.ok{border-color:rgba(0,230,118,.5)} .toast.ok .t-t{color:var(--green)}
+.toast.err{border-color:rgba(255,59,92,.5)} .toast.err .t-t{color:var(--red)}
+.toast .t-t{font-weight:800;font-size:.78rem;color:var(--white)}
+.toast .t-m{font-size:.7rem;color:var(--muted);margin-top:3px;font-family:var(--mono)}
+@keyframes tin{from{transform:translateY(8px);opacity:0}}
+
+/* scrim for mobile drawer */
+.scrim{position:fixed;inset:0;background:rgba(5,8,14,.7);z-index:55;display:none}
+.scrim.on{display:block}
+
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:262px;transform:translateX(-105%);transition:transform .3s var(--ease);box-shadow:0 0 60px rgba(0,0,0,.6)}
+  .sidebar.on{transform:translateX(0)}
+  .tb-burger{display:flex}
+  .content{padding:16px 14px}
+  .topbar{padding:10px 14px}
+  .tb-mail{display:none}
+}
+@media(max-width:560px){
+  .tb-adm{display:none}
+  .topbar{gap:8px;padding:10px 12px}
+  .tb-title{font-size:.8rem}
+  .topbar .btn{padding:8px 10px;font-size:.68rem}
+  .avatar{width:30px;height:30px;flex:0 0 30px}
+}
+</style>
+</head>
+<body>
+<div id="gate">
+  <div class="g-logo">BINARY <b>FX</b></div>
+  <div class="gdot"></div>
+  <div class="g-sub" id="gateMsg">Verifying administrator session…</div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="shell" id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand">
+      <span class="bx">BINARY <b>FX</b></span>
+      <span class="sb-badge">ADMIN</span>
+    </div>
+    <div class="sb-label">OPERATIONS</div>
+    <button class="tab on" data-tab="overview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      Overview<span class="t-n">01</span></button>
+    <button class="tab" data-tab="users">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Users<span class="t-n">02</span></button>
+    <button class="tab" data-tab="trades">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+      Trades<span class="t-n">03</span></button>
+    <button class="tab" data-tab="ledger">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Deposits &amp; Withdrawals<span class="t-n">04</span></button>
+    <button class="tab" data-tab="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings &amp; Logs<span class="t-n">05</span></button>
+    <div class="sb-foot">
+      <span class="ok">●</span> Neon Postgres · live<br>
+      <span id="sbGen">—</span>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="tb-burger" id="burger" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+      <span class="tb-title">BINARY <b>FX</b></span>
+      <span class="tb-adm">ADMIN CONSOLE</span>
+      <div class="tb-right">
+        <span class="tb-mail" id="tbMail"></span>
+        <div class="avatar" id="tbAvatar">AD</div>
+        <button class="btn" id="btnRefresh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          Refresh</button>
+        <button class="btn warn" id="btnLogout">Log Out</button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ================= 01 OVERVIEW ================= -->
+      <section class="view on" id="view-overview">
+        <div class="v-head">
+          <div><div class="v-title">Platform Overview</div><div class="v-sub">Every figure is queried live from Neon Postgres at request time.</div></div>
+          <span class="pill-count" id="ovGen">—</span>
+        </div>
+        <div id="ovError" class="err-card" style="display:none">
+          <span class="e-t">Failed to load overview</span>
+          <span class="e-m" id="ovErrorMsg"></span>
+          <button class="btn pri" id="ovRetry">Retry</button>
+        </div>
+        <div class="kpis" id="kpis">
+          <div class="kpi"><div class="k-lbl">Total Users</div><div class="sk" id="kUsers"></div><div class="sk s2" id="kUsersSub"></div></div>
+          <div class="kpi g"><div class="k-lbl">Total Deposits</div><div class="sk" id="kDep"></div><div class="sk s2" id="kDepSub"></div></div>
+          <div class="kpi r"><div class="k-lbl">Open Live Trades</div><div class="sk" id="kOpen"></div><div class="sk s2" id="kOpenSub"></div></div>
+          <div class="kpi"><div class="k-lbl">Total Payouts · 24h</div><div class="sk" id="kPay"></div><div class="sk s2" id="kPaySub"></div></div>
+        </div>
+        <div class="card">
+          <div class="v-sub" style="margin-bottom:6px">RECENT ACTIVITY — latest 10 events (sign-ups, trades, ledger)</div>
+          <div id="recent"><div class="sk" style="height:44px;margin:10px 0"></div><div class="sk" style="height:44px;margin:10px 0"></div><div class="sk" style="height:44px;margin:10px 0"></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 02 USERS ================= -->
+      <section class="view" id="view-users">
+        <div class="v-head">
+          <div><div class="v-title">Users</div><div class="v-sub">Search, filter, suspend/activate and adjust balances — every adjustment is an audited ledger entry.</div></div>
+          <span class="pill-count" id="uCount">—</span>
+        </div>
+        <div class="filters">
+          <input class="f-input" id="uq" placeholder="Search email, name or username" autocomplete="off">
+          <select class="f-select" id="uStatus"><option value="all">All statuses</option><option value="active">Active</option><option value="suspended">Suspended</option></select>
+          <select class="f-select" id="uRole"><option value="all">All roles</option><option value="admin">Admin</option><option value="user">User</option></select>
+        </div>
+        <div id="uError" class="err-card" style="display:none"><span class="e-t">Failed to load users</span><span class="e-m" id="uErrorMsg"></span><button class="btn pri" id="uRetry">Retry</button></div>
+        <div class="rows" id="uList"></div>
+      </section>
+
+      <!-- ================= 03 TRADES ================= -->
+      <section class="view" id="view-trades">
+        <div class="v-head">
+          <div><div class="v-title">Open &amp; Settled Trades</div><div class="v-sub">Every trade recorded in Postgres — filter by account mode and outcome.</div></div>
+          <span class="pill-count" id="tCount">—</span>
+        </div>
+        <div class="filters">
+          <select class="f-select" id="tMode"><option value="all">All modes</option><option value="demo">DEMO</option><option value="live">LIVE</option></select>
+          <select class="f-select" id="tStatus"><option value="all">All statuses</option><option value="OPEN">Open</option><option value="WON">Won</option><option value="LOST">Lost</option></select>
+        </div>
+        <div id="tError" class="err-card" style="display:none"><span class="e-t">Failed to load trades</span><span class="e-m" id="tErrorMsg"></span><button class="btn pri" id="tRetry">Retry</button></div>
+        <div class="rows" id="tList"></div>
+      </section>
+
+      <!-- ================= 04 LEDGER ================= -->
+      <section class="view" id="view-ledger">
+        <div class="v-head">
+          <div><div class="v-title">Deposits &amp; Withdrawals</div><div class="v-sub">Unified ledger feed — approve or reject pending live payment requests.</div></div>
+          <span class="pill-count" id="lCount">—</span>
+        </div>
+        <div class="filters">
+          <select class="f-select" id="lType">
+            <option value="all">All types</option><option value="deposit">Deposit</option><option value="withdrawal">Withdrawal</option>
+            <option value="trade_stake">Trade stake</option><option value="trade_payout">Trade payout</option>
+            <option value="demo_reset">Demo reset</option><option value="adjustment">Admin adjustment</option>
+            <option value="refund">Stake refund</option><option value="bonus">Bonus</option>
+          </select>
+          <select class="f-select" id="lStatus">
+            <option value="all">All statuses</option><option value="pending">Pending</option>
+            <option value="approved">Approved</option><option value="rejected">Rejected</option><option value="booked">Booked</option>
+          </select>
+        </div>
+        <div id="lError" class="err-card" style="display:none"><span class="e-t">Failed to load ledger</span><span class="e-m" id="lErrorMsg"></span><button class="btn pri" id="lRetry">Retry</button></div>
+        <div class="rows" id="lList"></div>
+      </section>
+
+      <!-- ================= 05 SETTINGS & LOGS ================= -->
+      <section class="view" id="view-settings">
+        <div class="v-head">
+          <div><div class="v-title">Settings &amp; Logs</div><div class="v-sub">Live trading-engine configuration (read from the same constants the engine executes) and the admin audit trail.</div></div>
+        </div>
+        <div class="set-grid">
+          <div class="card">
+            <div class="v-sub" style="margin-bottom:8px">TRADING ENGINE — enforced server-side in /api/trades</div>
+            <div id="setEngine"><div class="sk" style="height:38px;margin:8px 0"></div><div class="sk" style="height:38px;margin:8px 0"></div></div>
+          </div>
+          <div class="card">
+            <div class="v-sub" style="margin-bottom:8px">PLATFORM STATE — live counts from Postgres</div>
+            <div id="setPlatform"><div class="sk" style="height:38px;margin:8px 0"></div><div class="sk" style="height:38px;margin:8px 0"></div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <div class="v-sub" style="margin-bottom:6px">ADMIN AUDIT LOG — every suspend, adjustment and payment decision</div>
+          <div id="logsList"><div class="sk" style="height:40px;margin:10px 0"></div><div class="sk" style="height:40px;margin:10px 0"></div></div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="m-title">Adjust Balance</div>
+    <div class="m-sub" id="adjMail"></div>
+    <div class="m-field"><label>Account</label>
+      <div class="seg" id="adjSeg">
+        <button type="button" data-acc="demo" class="on">DEMO</button>
+        <button type="button" data-acc="live">LIVE</button>
+      </div>
+    </div>
+    <div class="m-field"><label>Amount (USD, use − to debit)</label>
+      <input type="number" step="0.01" id="adjAmount" placeholder="e.g. 25.00 or -25.00">
+    </div>
+    <div class="m-field"><label>Reason (recorded in the audit log)</label>
+      <textarea id="adjReason" placeholder="Why is this balance changing?"></textarea>
+    </div>
+    <div class="m-err" id="adjErr"></div>
+    <div class="m-btns">
+      <button class="btn" id="adjCancel">Cancel</button>
+      <button class="btn pri" id="adjSubmit">Apply Adjustment</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+'use strict';
+/* BINARY FX admin console — standalone operator dashboard.
+   The page shell itself is gated here (redirects non-admins), and every
+   piece of data comes from /api/admin/* which enforces 401/403 on the
+   server. No figures are simulated: anything not loaded renders as a
+   skeleton or an explicit error state. */
+const $ = s => document.querySelector(s);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const signed = n => (Number(n) >= 0 ? '+' : '−') + '$' + Math.abs(Number(n)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const num = n => Number(n || 0).toLocaleString('en-US');
+const dt = iso => { const d = new Date(iso); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }); };
+const rel = iso => { const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return Math.round(s) + 's ago';
+  if (s < 3600) return Math.round(s / 60) + ' min ago';
+  if (s < 86400) return Math.round(s / 3600) + ' h ago';
+  return Math.round(s / 86400) + ' d ago'; };
+
+const S = { me: null, tab: 'overview', adjUser: null, adjAcc: 'demo',
+  users: { q: '', status: 'all', role: 'all' },
+  trades: { mode: 'all', status: 'all' },
+  ledger: { type: 'all', status: 'all' } };
+
+async function api(path, opts) {
+  const r = await fetch(path, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opts || {}));
+  let d = null;
+  try { d = await r.json(); } catch (e) { /* non-JSON response */ }
+  if (!r.ok) throw new Error((d && d.error) ? d.error : 'Request failed (' + r.status + ')');
+  return d;
+}
+
+function toast(kind, title, msg) {
+  const t = document.createElement('div');
+  t.className = 'toast ' + (kind === 'ok' ? 'ok' : 'err');
+  t.innerHTML = '<div class="t-t">' + esc(title) + '</div>' + (msg ? '<div class="t-m">' + esc(msg) + '</div>' : '');
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), 5200);
+}
+
+function showErr(id, msgId, err) {
+  $('#' + id).style.display = 'flex';
+  $('#' + msgId).textContent = (err && err.message) ? err.message : 'Unexpected error.';
+}
+function hideErr(id) { $('#' + id).style.display = 'none'; }
+
+/* ================= overview ================= */
+async function loadOverview() {
+  hideErr('ovError');
+  $('#recent').innerHTML = '<div class="sk" style="height:44px;margin:10px 0"></div><div class="sk" style="height:44px;margin:10px 0"></div><div class="sk" style="height:44px;margin:10px 0"></div>';
+  ['kUsers','kUsersSub','kDep','kDepSub','kOpen','kOpenSub','kPay','kPaySub'].forEach(id => { const el = $('#' + id); el.classList.add('sk'); el.textContent = ''; });
+  try {
+    const d = await api('/api/admin/overview');
+    const k = d.kpis;
+    const set = (id, val, cls) => { const el = $('#' + id); el.classList.remove('sk'); el.textContent = val; if (cls) el.style.color = cls; };
+    set('kUsers', num(k.users_total));
+    set('kUsersSub', '+' + num(k.users_today) + ' today', '#00F0FF');
+    set('kDep', money(k.deposits_all_usd));
+    set('kDepSub', '24h ' + money(k.deposits_24h_usd) + ' · ' + num(k.deposits_24h_count) + ' completed');
+    set('kOpen', num(k.open_live_trades), '#FF3B5C');
+    set('kOpenSub', 'real-time active LIVE positions');
+    set('kPay', money(k.payouts_24h_usd));
+    set('kPaySub', num(k.payouts_24h_count) + ' payouts credited in 24h');
+    $('#ovGen').textContent = 'updated ' + rel(d.generated_at);
+    $('#sbGen').textContent = 'checked ' + rel(d.generated_at);
+    const types = { signup: 'USER', trade: 'TRADE', ledger: 'LEDGER' };
+    $('#recent').innerHTML = d.recent.length ? d.recent.map(a => {
+      const ic = a.etype === 'signup' ? 'su' : (a.etype === 'trade' ? 'tr' : 'le');
+      let title, sub, amt = null, cls = '';
+      if (a.etype === 'signup') { title = esc(a.email) + ' created an account'; sub = 'new user registration · ' + rel(a.at); }
+      else if (a.etype === 'trade') { title = esc(a.email) + ' · ' + esc(a.asset) + ' ' + esc(a.direction); sub = esc(a.status) + ' · stake ' + money(a.amount) + ' · ' + rel(a.at); }
+      else { title = esc(a.email) + ' · ' + esc(a.kind) + ' (' + esc(a.account || '').toUpperCase() + ')'; sub = rel(a.at); amt = a.amount; cls = Number(a.amount) >= 0 ? 'pos' : 'neg'; }
+      return '<div class="act-row"><div class="act-ic ' + ic + '">' + types[a.etype] + '</div>' +
+        '<div class="act-main"><div class="act-t">' + title + '</div><div class="act-m">' + sub + '</div></div>' +
+        (amt !== null ? '<div class="act-amt ' + cls + '">' + signed(amt) + '</div>' : '') + '</div>';
+    }).join('') : '<div class="empty">No platform activity yet.</div>';
+  } catch (err) {
+    showErr('ovError', 'ovErrorMsg', err);
+    $('#recent').innerHTML = '';
+  }
+}
+
+/* ================= users ================= */
+function userRow(u) {
+  const suspended = u.status === 'suspended';
+  return '<div class="row" data-uid="' + esc(u.id) + '">' +
+    '<div class="r-head"><span class="r-mail">' + esc(u.email) + '</span>' +
+    '<span class="badge ' + (u.role === 'admin' ? 'admin' : 'user') + '">' + u.role.toUpperCase() + '</span>' +
+    '<span class="badge ' + (suspended ? 'susp' : 'act') + '">' + u.status.toUpperCase() + '</span></div>' +
+    '<div class="r-meta"><span>DEMO <b>' + money(u.demo_balance) + '</b></span><span>LIVE <b>' + money(u.live_balance) + '</b></span>' +
+    '<span>joined <b>' + dt(u.joined_at) + '</b></span><span>trades <b>' + num(u.trades_count) + '</b></span>' +
+    (u.last_trade_at ? '<span>last <b>' + rel(u.last_trade_at) + '</b></span>' : '') + '</div>' +
+    '<div class="detail"><div class="d-grid">' +
+    '<div class="d-item">User ID<b>' + esc(u.id) + '</b></div>' +
+    '<div class="d-item">Name<b>' + esc(u.name || '—') + '</b></div>' +
+    '<div class="d-item">Username<b>' + esc(u.username || '—') + '</b></div>' +
+    '<div class="d-item">Active mode<b>' + esc(u.account_mode).toUpperCase() + '</b></div>' +
+    '</div></div>' +
+    '<div class="r-acts">' +
+    '<button class="btn" data-ua="profile">View Profile</button>' +
+    (u.role === 'admin' ? '' : '<button class="btn ' + (suspended ? 'ok' : 'warn') + '" data-ua="' + (suspended ? 'activate' : 'suspend') + '">' + (suspended ? 'Activate' : 'Suspend') + '</button>') +
+    '<button class="btn pri" data-ua="adjust">Adjust Balance</button>' +
+    '</div></div>';
+}
+async function loadUsers() {
+  hideErr('uError');
+  $('#uList').innerHTML = '<div class="sk" style="height:96px;margin:8px 0"></div><div class="sk" style="height:96px;margin:8px 0"></div>';
+  try {
+    const p = new URLSearchParams({ q: S.users.q, status: S.users.status, role: S.users.role });
+    const d = await api('/api/admin/users?' + p.toString());
+    $('#uCount').textContent = d.users.length + ' user' + (d.users.length === 1 ? '' : 's');
+    $('#uList').innerHTML = d.users.length ? d.users.map(userRow).join('') : '<div class="empty">No users match these filters.</div>';
+  } catch (err) { $('#uList').innerHTML = ''; showErr('uError', 'uErrorMsg', err); }
+}
+
+/* ================= trades ================= */
+function tradeRow(t) {
+  const settled = t.status !== 'OPEN';
+  return '<div class="row"><div class="r-head">' +
+    '<span class="r-mail">' + esc(t.email) + '</span>' +
+    '<span class="badge ' + t.account.toLowerCase() + '">' + t.account.toUpperCase() + '</span>' +
+    '<span class="badge ' + (t.direction === 'CALL' ? 'call' : 'put') + '">' + t.direction + '</span>' +
+    '<span class="badge ' + t.status.toLowerCase() + '">' + t.status + '</span>' +
+    '<span class="r-amt ' + (settled && t.result_delta != null ? (t.result_delta >= 0 ? 'pos' : 'neg') : '') + '">' +
+    (settled && t.result_delta != null ? signed(t.result_delta) : money(t.stake)) + '</span></div>' +
+    '<div class="r-meta"><span>asset <b>' + esc(t.asset) + '</b></span>' +
+    '<span>stake <b>' + money(t.stake) + '</b></span>' +
+    '<span>payout <b>' + Number(t.payout_rate).toFixed(0) + '%</b></span>' +
+    '<span>entry <b>' + (t.entry_price != null ? t.entry_price : '—') + '</b></span>' +
+    '<span>exit <b>' + (t.exit_price != null ? t.exit_price : '—') + '</b></span>' +
+    '<span>' + (settled ? 'settled' : 'opened') + ' <b>' + dt(settled && t.settled_at ? t.settled_at : t.opened_at) + '</b></span>' +
+    (settled ? '' : '<span>expires <b>' + rel(t.expires_at) + '</b></span>') + '</div></div>';
+}
+async function loadTrades() {
+  hideErr('tError');
+  $('#tList').innerHTML = '<div class="sk" style="height:84px;margin:8px 0"></div><div class="sk" style="height:84px;margin:8px 0"></div>';
+  try {
+    const p = new URLSearchParams({ mode: S.trades.mode, status: S.trades.status });
+    const d = await api('/api/admin/trades?' + p.toString());
+    $('#tCount').textContent = d.trades.length + ' trade' + (d.trades.length === 1 ? '' : 's');
+    $('#tList').innerHTML = d.trades.length ? d.trades.map(tradeRow).join('') : '<div class="empty">No trades match these filters.</div>';
+  } catch (err) { $('#tList').innerHTML = ''; showErr('tError', 'tErrorMsg', err); }
+}
+
+/* ================= ledger ================= */
+const L_TYPE = { DEPOSIT: 'deposit', WITHDRAWAL: 'withdrawal', STAKE: 'trade_stake', PAYOUT: 'trade_payout',
+  STAKE_REFUND: 'refund', DEMO_RESET: 'demo_reset', ADJUSTMENT: 'adjustment', BONUS: 'bonus' };
+function ledgerRow(e) {
+  const decidable = e.payment_id && e.status === 'pending';
+  return '<div class="row"><div class="r-head">' +
+    '<span class="r-mail">' + esc(e.email) + '</span>' +
+    '<span class="badge ' + (e.account === 'live' ? 'live' : 'demo') + '">' + e.account.toUpperCase() + '</span>' +
+    '<span class="badge ' + (e.status === 'pending' ? 'pend' : e.status === 'approved' ? 'appr' : e.status === 'rejected' ? 'rej' : 'book') + '">' + e.status.toUpperCase() + '</span>' +
+    '<span class="r-amt ' + (Number(e.amount) >= 0 ? 'pos' : 'neg') + '">' + signed(e.amount) + '</span></div>' +
+    '<div class="r-meta"><span>type <b>' + esc(e.type.replace('_', ' ')) + '</b></span>' +
+    (e.balance_after != null ? '<span>balance after <b>' + money(e.balance_after) + '</b></span>' : '') +
+    (e.method_label ? '<span>method <b>' + esc(e.method_label) + '</b></span>' : '') +
+    '<span>' + rel(e.created_at) + ' · ' + dt(e.created_at) + '</span></div>' +
+    (decidable ? '<div class="r-acts"><button class="btn ok" data-la="approve" data-pid="' + esc(e.payment_id) + '">Approve</button>' +
+      '<button class="btn warn" data-la="reject" data-pid="' + esc(e.payment_id) + '">Reject</button></div>' : '') +
+    '</div>';
+}
+async function loadLedger() {
+  hideErr('lError');
+  $('#lList').innerHTML = '<div class="sk" style="height:84px;margin:8px 0"></div><div class="sk" style="height:84px;margin:8px 0"></div>';
+  try {
+    const p = new URLSearchParams({ type: S.ledger.type, status: S.ledger.status });
+    const d = await api('/api/admin/ledger?' + p.toString());
+    $('#lCount').textContent = d.entries.length + ' entr' + (d.entries.length === 1 ? 'y' : 'ies') +
+      (d.pending_count ? ' · ' + d.pending_count + ' pending' : '');
+    $('#lList').innerHTML = d.entries.length ? d.entries.map(ledgerRow).join('') : '<div class="empty">No ledger entries match these filters.</div>';
+  } catch (err) { $('#lList').innerHTML = ''; showErr('lError', 'lErrorMsg', err); }
+}
+
+/* ================= settings & logs ================= */
+function setRow(k, v, cls) { return '<div class="set-row"><span class="s-k">' + k + '</span><span class="s-v ' + (cls || '') + '">' + v + '</span></div>'; }
+async function loadSettings() {
+  try {
+    const d = await api('/api/admin/settings');
+    $('#setEngine').innerHTML =
+      d.engine.assets.map(a => setRow('Payout · ' + esc(a.symbol.replace('EURUSD', 'EUR/USD').replace('GBPUSD', 'GBP/USD').replace('BTCUSD', 'BTC/USD').replace('XAUUSD', 'XAU/USD')), a.payout + '%', 'c')).join('') +
+      setRow('Stake range', money(d.engine.stake_min) + ' – ' + money(d.engine.stake_max)) +
+      setRow('Expiries', d.engine.expiries_sec.map(s => s >= 60 ? (s / 60) + ' min' : s + 's').join(' · ')) +
+      setRow('Mode source', 'users.account_mode (server-side)', 'g');
+    $('#setPlatform').innerHTML =
+      setRow('Users', num(d.platform.users)) +
+      setRow('Trades total', num(d.platform.trades)) +
+      setRow('Trades open', num(d.platform.open_trades), 'c') +
+      setRow('Ledger entries', num(d.platform.ledger_entries)) +
+      setRow('Pending payment requests', num(d.platform.pending_payments), d.platform.pending_payments ? 'g' : '') +
+      setRow('Database time', dt(d.platform.db_time));
+  } catch (err) {
+    $('#setEngine').innerHTML = '<div class="empty">Failed to load engine settings — ' + esc(err.message) + '</div>';
+    $('#setPlatform').innerHTML = '';
+  }
+  try {
+    const d = await api('/api/admin/logs');
+    $('#logsList').innerHTML = d.logs.length ? d.logs.map(l => {
+      let det = '';
+      if (l.details) {
+        if (l.details.reason) det = 'reason: ' + l.details.reason;
+        else if (l.details.amount != null) det = l.details.account.toUpperCase() + ' ' + signed(l.details.amount) + ' → ' + money(l.details.after);
+        else if (l.details.usd != null) det = 'USD ' + money(l.details.usd);
+      }
+      return '<div class="act-row"><div class="act-ic le">' + esc(l.action.split('_')[0].toUpperCase().slice(0, 6)) + '</div>' +
+        '<div class="act-main"><div class="act-t">' + esc(l.action.replace(/_/g, ' ')) + (l.target_email ? ' · ' + esc(l.target_email) : '') + '</div>' +
+        '<div class="act-m">by ' + esc(l.admin_email) + (det ? ' · ' + esc(det) : '') + ' · ' + rel(l.created_at) + '</div></div></div>';
+    }).join('') : '<div class="empty">No admin actions recorded yet.</div>';
+  } catch (err) {
+    $('#logsList').innerHTML = '<div class="empty">Failed to load audit log — ' + esc(err.message) + '</div>';
+  }
+}
+
+/* ================= tab router ================= */
+const LOADERS = { overview: loadOverview, users: loadUsers, trades: loadTrades, ledger: loadLedger, settings: loadSettings };
+function setTab(tab) {
+  S.tab = tab;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'view-' + tab));
+  closeDrawer();
+  if (LOADERS[tab]) LOADERS[tab]();
+}
+
+/* ================= drawer ================= */
+function openDrawer() { $('#sidebar').classList.add('on'); $('#scrim').classList.add('on'); }
+function closeDrawer() { $('#sidebar').classList.remove('on'); $('#scrim').classList.remove('on'); }
+
+/* ================= adjust modal ================= */
+function openAdjust(u) {
+  S.adjUser = u; S.adjAcc = 'demo';
+  $('#adjMail').textContent = u.email;
+  $('#adjAmount').value = '';
+  $('#adjReason').value = '';
+  $('#adjErr').classList.remove('on');
+  document.querySelectorAll('#adjSeg button').forEach(b => { b.classList.toggle('on', b.dataset.acc === 'demo'); b.classList.remove('lv'); });
+  $('#modalBg').classList.add('on');
+  $('#adjAmount').focus();
+}
+function closeAdjust() { $('#modalBg').classList.remove('on'); S.adjUser = null; }
+
+async function submitAdjust() {
+  if (!S.adjUser) return;
+  const amount = Number($('#adjAmount').value);
+  const reason = $('#adjReason').value.trim();
+  const errEl = $('#adjErr');
+  if (!isFinite(amount) || amount === 0) { errEl.textContent = 'Enter a non-zero amount (use a minus sign to debit).'; errEl.classList.add('on'); return; }
+  if (!reason) { errEl.textContent = 'A reason is required — it is recorded in the audit log.'; errEl.classList.add('on'); return; }
+  errEl.classList.remove('on');
+  const btn = $('#adjSubmit'); btn.disabled = true;
+  try {
+    const d = await api('/api/admin/users', { method: 'POST', body: JSON.stringify({
+      action: 'adjust', userId: S.adjUser.id, account: S.adjAcc, amount: amount, reason: reason }) });
+    closeAdjust();
+    toast('ok', 'Balance adjusted', d.message);
+    loadUsers();
+  } catch (err) {
+    errEl.textContent = err.message; errEl.classList.add('on');
+  } finally { btn.disabled = false; }
+}
+
+/* ================= wiring ================= */
+function wire() {
+  document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+  $('#burger').addEventListener('click', () => $('#sidebar').classList.contains('on') ? closeDrawer() : openDrawer());
+  $('#scrim').addEventListener('click', closeDrawer);
+  $('#btnRefresh').addEventListener('click', () => { LOADERS[S.tab](); toast('ok', 'Refreshed', 'Latest data loaded from Postgres.'); });
+  $('#btnLogout').addEventListener('click', async () => {
+    try { await api('/api/auth/logout', { method: 'POST', body: '{}' }); } catch (e) { /* session already gone */ }
+    window.location.replace('/');
+  });
+  $('#ovRetry').addEventListener('click', loadOverview);
+  $('#uRetry').addEventListener('click', loadUsers);
+  $('#tRetry').addEventListener('click', loadTrades);
+  $('#lRetry').addEventListener('click', loadLedger);
+
+  let uTimer = null;
+  $('#uq').addEventListener('input', () => { S.users.q = $('#uq').value.trim(); clearTimeout(uTimer); uTimer = setTimeout(loadUsers, 320); });
+  $('#uStatus').addEventListener('change', () => { S.users.status = $('#uStatus').value; loadUsers(); });
+  $('#uRole').addEventListener('change', () => { S.users.role = $('#uRole').value; loadUsers(); });
+  $('#tMode').addEventListener('change', () => { S.trades.mode = $('#tMode').value; loadTrades(); });
+  $('#tStatus').addEventListener('change', () => { S.trades.status = $('#tStatus').value; loadTrades(); });
+  $('#lType').addEventListener('change', () => { S.ledger.type = $('#lType').value; loadLedger(); });
+  $('#lStatus').addEventListener('change', () => { S.ledger.status = $('#lStatus').value; loadLedger(); });
+
+  $('#uList').addEventListener('click', async e => {
+    const btn = e.target.closest('[data-ua]');
+    const row = e.target.closest('.row');
+    if (!row) return;
+    const mail = row.querySelector('.r-mail').textContent;
+    if (!btn) {
+      if (e.target.closest('.r-mail')) {
+        row.classList.toggle('open');
+        return;
+      }
+      return;
+    }
+    const act = btn.dataset.ua;
+    if (act === 'profile') { row.classList.toggle('open'); return; }
+    const uid = row.dataset.uid;
+    if (act === 'adjust') {
+      openAdjust({ id: uid, email: mail });
+      return;
+    }
+    if (act === 'suspend' || act === 'activate') {
+      if (!window.confirm((act === 'suspend' ? 'Suspend' : 'Reactivate') + ' ' + mail + '?')) return;
+      btn.disabled = true;
+      try {
+        const d = await api('/api/admin/users', { method: 'POST', body: JSON.stringify({ action: act, userId: uid }) });
+        toast('ok', act === 'suspend' ? 'User suspended' : 'User activated', d.message);
+        loadUsers();
+      } catch (err) { toast('err', 'Action failed', err.message); btn.disabled = false; }
+    }
+  });
+
+  $('#lList').addEventListener('click', async e => {
+    const btn = e.target.closest('[data-la]');
+    if (!btn) return;
+    const decision = btn.dataset.la;
+    if (!window.confirm((decision === 'approve' ? 'Approve' : 'Reject') + ' this payment request?')) return;
+    btn.disabled = true;
+    try {
+      const d = await api('/api/admin/ledger', { method: 'POST', body: JSON.stringify({ paymentId: btn.dataset.pid, decision: decision }) });
+      toast('ok', decision === 'approve' ? 'Request approved' : 'Request rejected', d.message);
+      loadLedger();
+    } catch (err) { toast('err', 'Action failed', err.message); btn.disabled = false; }
+  });
+
+  document.querySelectorAll('#adjSeg button').forEach(b => b.addEventListener('click', () => {
+    S.adjAcc = b.dataset.acc;
+    document.querySelectorAll('#adjSeg button').forEach(x => { x.classList.toggle('on', x === b); x.classList.toggle('lv', x === b && x.dataset.acc === 'live'); });
+  }));
+  $('#adjCancel').addEventListener('click', closeAdjust);
+  $('#adjSubmit').addEventListener('click', submitAdjust);
+  $('#modalBg').addEventListener('click', e => { if (e.target === $('#modalBg')) closeAdjust(); });
+}
+
+/* ================= boot: admin-only gate ================= */
+(async function boot() {
+  try {
+    const me = await api('/api/me');
+    const role = (me.user && me.user.role) || (me.is_admin ? 'admin' : 'user');
+    if (role !== 'admin') {
+      $('#gateMsg').textContent = 'Administrator access required — redirecting…';
+      setTimeout(() => window.location.replace('/'), 900);
+      return;
+    }
+    S.me = me;
+    $('#tbMail').textContent = me.user.email;
+    $('#tbAvatar').textContent = me.user.email.slice(0, 2).toUpperCase();
+    wire();
+    $('#app').style.display = 'grid';
+    $('#gate').style.display = 'none';
+    loadOverview();
+  } catch (err) {
+    $('#gateMsg').textContent = err.status === 401 || err.message.indexOf('authenticated') !== -1
+      ? 'Not signed in — redirecting to login…' : ('Session check failed — ' + err.message);
+    setTimeout(() => window.location.replace('/'), 900);
+  }
+})();
+</script>
+</body>
+</html>

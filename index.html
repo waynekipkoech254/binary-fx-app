@@ -668,86 +668,6 @@ body.authed .mm-accounts{display:flex}
 .promo-stats b{display:block;font-family:var(--font-mono);font-weight:700;font-size:.95rem;color:var(--white)}
 .promo-stats span{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2)}
 
-/* ---------------- Admin control center ---------------- */
-#admin{display:none}
-body.is-admin #admin{display:block}
-.nav-admin,.mm-admin{display:none}
-body.is-admin .nav-admin{display:inline-flex}
-body.is-admin .mm-admin{display:flex}
-.admin-shell{
-  background:linear-gradient(180deg,#141b2c 0%,var(--surface) 100%);
-  border:1px solid rgba(0,240,255,.3);border-radius:20px;
-  box-shadow:var(--shadow-card),0 0 60px -20px rgba(0,240,255,.25);overflow:hidden;
-}
-.admin-top{
-  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
-  padding:18px 24px;border-bottom:1px solid var(--border);background:rgba(13,18,32,.55);
-}
-.admin-id{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.admin-avatar{
-  width:46px;height:46px;border-radius:13px;flex-shrink:0;
-  background:linear-gradient(135deg,var(--cyan),#00B4FF);color:#04121a;
-  display:flex;align-items:center;justify-content:center;
-  font-weight:800;font-size:1rem;letter-spacing:.05em;
-  box-shadow:0 0 20px rgba(0,240,255,.4);
-}
-.admin-name{font-weight:700;font-size:.98rem}
-.admin-mail{font-size:.76rem;color:var(--muted-2)}
-.admin-stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--border)}
-.astat{padding:22px 20px;border-left:1px solid var(--border-soft)}
-.astat:first-child{border-left:none}
-.astat-num{font-family:var(--font-mono);font-weight:700;font-size:1.5rem;color:var(--cyan);text-shadow:0 0 22px rgba(0,240,255,.3);white-space:nowrap}
-.astat-lbl{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);margin-top:6px}
-.astat .trend{display:inline-flex;align-items:center;gap:6px;font-size:.7rem;color:var(--green);margin-top:8px;font-family:var(--font-mono)}
-.admin-grid{display:grid;grid-template-columns:1.25fr 1fr}
-.admin-col{padding:20px 22px;border-left:1px solid var(--border-soft);min-width:0}
-.admin-col:first-child{border-left:none}
-.tx-row{
-  display:grid;grid-template-columns:1.25fr .8fr .8fr .7fr .62fr;
-  gap:8px;align-items:center;padding:10px 12px;border-radius:9px;margin-top:6px;
-  font-family:var(--font-mono);font-size:.76rem;color:var(--muted);
-  background:rgba(13,18,32,.5);
-}
-.tx-user b{color:var(--white);font-weight:600}
-.tx-type{
-  font-size:.62rem;font-weight:700;letter-spacing:.06em;padding:3px 8px;border-radius:6px;
-  width:fit-content;
-}
-.tx-type.deposit{background:var(--cyan-dim);color:var(--cyan)}
-.tx-type.withdrawal{background:rgba(255,209,102,.12);color:#FFD166}
-.tx-type.bonus{background:var(--green-dim);color:var(--green)}
-.tx-amt{text-align:right;color:var(--white);font-weight:600}
-.st-pill{
-  font-size:.62rem;font-weight:700;letter-spacing:.06em;padding:3px 9px;border-radius:100px;
-  text-align:center;width:fit-content;justify-self:end;
-}
-.st-ok{background:var(--green-dim);color:var(--green)}
-.st-pend{background:rgba(255,209,102,.12);color:#FFD166}
-.st-fail{background:var(--red-dim);color:var(--red)}
-.wd-row{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:12px 14px;border-radius:11px;margin-top:8px;
-  background:var(--surface-2);border:1px solid var(--border-soft);flex-wrap:wrap;
-}
-.wd-info{min-width:0}
-.wd-user{font-family:var(--font-mono);font-size:.82rem;font-weight:600;color:var(--white)}
-.wd-meta{font-family:var(--font-mono);font-size:.7rem;color:var(--muted-2);margin-top:2px}
-.wd-amt{font-family:var(--font-mono);font-weight:700;font-size:.92rem;color:var(--cyan);white-space:nowrap}
-.wd-btns{display:flex;gap:8px;margin-left:auto}
-.wd-btn{
-  font-size:.72rem;font-weight:700;padding:8px 14px;border-radius:9px;transition:all .2s;
-  font-family:var(--font-mono);letter-spacing:.04em;
-}
-.wd-approve{background:var(--green-dim);color:var(--green);border:1px solid rgba(0,230,118,.4)}
-.wd-approve:hover{box-shadow:0 0 14px rgba(0,230,118,.35)}
-.wd-reject{background:var(--red-dim);color:var(--red);border:1px solid rgba(255,59,92,.4)}
-.wd-reject:hover{box-shadow:0 0 14px rgba(255,59,92,.3)}
-.wd-btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
-.wd-done{font-family:var(--font-mono);font-size:.72rem;font-weight:700;padding:8px 14px}
-.admin-note{
-  padding:14px 24px;font-size:.72rem;color:var(--muted-2);line-height:1.6;
-  border-top:1px solid var(--border-soft);background:rgba(13,18,32,.4);
-}
 
 /* ---------------- Auth session & terminal view ---------------- */
 body.authed #home,body.authed #markets,body.authed #promo,body.authed #features,body.authed #pricing,body.authed #how,body.authed #security,body.authed #faq{display:none}
@@ -823,9 +743,7 @@ body.authed .bal-live{display:flex}
 .pay-status.processing{color:var(--cyan);background:var(--cyan-dim);border:1px solid rgba(0,240,255,.35)}
 body.authed .nav-acct-badge{display:inline-flex}
 body.authed .nav-auth-user.nav-link{display:inline-flex}
-body.authed.is-admin .nav-admin{display:inline-flex}
 body.authed .mm-link{display:none}
-body.authed.is-admin .mm-admin{display:flex}
 .nav-user-chip{max-width:140px}
 .mm-auth-card{display:none;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--border-soft);border-radius:14px;background:var(--surface-2)}
 body.authed .mm-auth-card{display:flex}
@@ -841,7 +759,7 @@ body.authed .mm-auth-card{display:flex}
 
 .profile-section{display:none;padding-bottom:70px}
 body.profile .profile-section{display:block}
-body.profile #platform,body.profile #admin{display:none}
+body.profile #platform{display:none}
 .profile-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:22px;max-width:1080px;margin:0 auto}
 .profile-card{background:var(--surface-2);border:1px solid var(--border-soft);border-radius:18px;padding:26px}
 .pcard-title{font-size:.8rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin-bottom:18px;display:flex;align-items:center;gap:10px}
@@ -1184,8 +1102,6 @@ body.profile #platform,body.profile #admin{display:none}
   .cp-canvas-wrap{height:340px}
   .promo-card{grid-template-columns:1fr}
   .promo-visual{border-left:none;border-top:1px solid var(--border-soft);min-height:260px}
-  .admin-grid{grid-template-columns:1fr}
-  .admin-col{border-left:none;border-top:1px solid var(--border-soft)}
   .abar-item{min-width:112px;padding:10px 14px}
   .fp-slot-1,.fp-slot-3{left:8px}
   .fp-slot-2{right:8px}
@@ -1217,9 +1133,6 @@ body.profile #platform,body.profile #admin{display:none}
   .cp-canvas-wrap{height:260px}
   .ab-pay{display:none}
   .abar-item{min-width:96px;padding:9px 12px}
-  .admin-stats{grid-template-columns:1fr 1fr}
-  .astat:nth-child(3){border-left:none}
-  .astat:nth-child(n+3){border-top:1px solid var(--border-soft)}
   .promo-copy{padding:32px 24px}
   .bonus-badge{top:16px;right:16px;padding:12px 16px}
   .promo-stats{left:16px;bottom:16px}
@@ -1270,7 +1183,6 @@ body.profile #platform,body.profile #admin{display:none}
       <a href="#faq" class="nav-link">FAQ</a>
       <a href="#/trade" class="nav-link nav-auth-user" data-nav="trade">Terminal</a>
       <a href="#/profile" class="nav-link nav-auth-user" data-nav="profile">Profile</a>
-      <a href="#admin" class="nav-link nav-admin">Admin</a>
     </nav>
     <div class="nav-actions">
       <button class="btn btn-ghost btn-sm" data-share-btn>Share</button>
@@ -1291,7 +1203,6 @@ body.profile #platform,body.profile #admin{display:none}
   <a href="#features" class="mm-link">Features <span class="mono">03</span></a>
   <a href="#pricing" class="mm-link">Pricing <span class="mono">04</span></a>
   <a href="#faq" class="mm-link">FAQ <span class="mono">05</span></a>
-  <a href="#admin" class="mm-link mm-admin">Admin <span class="mono">06</span></a>
   <div class="mm-cta">
     <button class="btn btn-primary btn-block nav-auth-guest" data-auth="signup">Start Trading</button>
     <button class="btn btn-ghost btn-block nav-auth-guest" data-auth="login">Log In</button>
@@ -1772,62 +1683,6 @@ body.profile #platform,body.profile #admin{display:none}
   </div>
 </section>
 
-<!-- ================= ADMIN CONTROL CENTER ================= -->
-<section class="section" id="admin" style="padding-top:30px">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="kicker">Admin</span>
-      <h2 class="sec-title">Admin Control Center</h2>
-      <p class="sec-sub">Operational overview of the platform. Figures marked simulated are demo data until the live payments backend is connected.</p>
-    </div>
-    <div class="admin-shell reveal">
-      <div class="admin-top">
-        <div class="admin-id">
-          <div class="admin-avatar">AD</div>
-          <div>
-            <div class="admin-name">Platform Administrator</div>
-            <div class="admin-mail">admin@binaryfx.com</div>
-          </div>
-          <span class="demo-env"><span class="live-dot"></span>Admin session active</span>
-        </div>
-        <button class="btn-reset" id="adminLogout">Log Out</button>
-      </div>
-      <div class="admin-stats">
-        <div class="astat">
-          <div class="astat-num" id="adUsers">184,932</div>
-          <div class="astat-lbl">Total Users</div>
-          <div class="trend"><span class="tri-up"></span><span id="adUsers24">+0</span> joined in 24h · live</div>
-        </div>
-        <div class="astat">
-          <div class="astat-num" id="adDeposits">$1,248,560</div>
-          <div class="astat-lbl">Deposits · 24h</div>
-          <div class="trend"><span class="tri-up"></span><span id="adDepCount">0</span> completed in 24h · live</div>
-        </div>
-        <div class="astat">
-          <div class="astat-num" id="adOpenTrades">0</div>
-          <div class="astat-lbl">Open Demo Trades · live</div>
-          <div class="trend"><span class="live-dot"></span>bound to this terminal</div>
-        </div>
-        <div class="astat">
-          <div class="astat-num" id="adPayouts">$812,430</div>
-          <div class="astat-lbl">Trader Payouts · 24h</div>
-          <div class="trend"><span class="tri-up"></span><span id="adPayCount">0</span> credited in 24h · live</div>
-        </div>
-      </div>
-      <div class="admin-grid">
-        <div class="admin-col">
-          <div class="panel-title">Recent Transactions <span class="open-count">live · postgres</span></div>
-          <div id="txList"></div>
-        </div>
-        <div class="admin-col">
-          <div class="panel-title">Pending Withdrawals <span class="open-count">live · postgres</span></div>
-          <div id="wdList"></div>
-        </div>
-      </div>
-      <p class="admin-note">Admin console — every figure and record here is queried live from Postgres (users, ledger entries, payments, trades) and refreshes every 10 seconds. Approving a withdrawal marks the payment completed; rejecting it refunds the LIVE balance automatically.</p>
-    </div>
-  </div>
-</section>
 
 <!-- ================= FEATURES ================= -->
 <section class="section" id="features" style="padding-top:30px">
@@ -3198,8 +3053,6 @@ const demo = {
       }
     });
     if (settledAny) this.updateButtons();
-    const adOpen = document.getElementById('adOpenTrades');
-    if (adOpen) adOpen.textContent = String(this.trades.length);
   },
 
   tradeState(t) {
@@ -3614,10 +3467,6 @@ const auth = {
     this.state.liveBalance = round2(Number(d.live_balance));
     this.state.mode = d.account_mode === 'live' ? 'live' : 'demo';
     this.state.liveGated = false;
-    if (this.state.user && this.state.user.is_admin) {
-      document.body.classList.add('is-admin');
-      if (typeof adminPanel !== 'undefined') { try { adminPanel.refresh(); } catch (e) {} }
-    }
     if (typeof wallet !== 'undefined' && wallet.applyProfile) { try { wallet.applyProfile(); } catch (e) {} }
   },
 
@@ -3646,7 +3495,7 @@ const auth = {
     this.state.authed = false;
     this.state.user = null;
     this.state.liveGated = false;
-    document.body.classList.remove('authed', 'is-admin');
+    document.body.classList.remove('authed');
     router.clearToHome();
     demo.resetToGuest();
     this.refreshChrome();
@@ -3730,124 +3579,6 @@ const auth = {
   }
 };
 
-/* ---------------- Admin control center (server-backed session) ----------------
-   Admin visibility comes from is_admin in /api/me — no credentials or
-   backdoor checks exist in this bundle. Every stat, transaction and
-   withdrawal decision here is queried live from Postgres via /api/admin. */
-const adminPanel = {
-  timer: null,
-
-  init() {
-    const logout = $('#adminLogout');
-    if (logout) logout.addEventListener('click', () => auth.logout());
-    this.refresh();
-    this.timer = setInterval(() => this.refresh(), 10000);
-  },
-
-  rel(iso) {
-    const sec = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-    if (sec < 60) return Math.round(sec) + 's ago';
-    if (sec < 3600) return Math.round(sec / 60) + ' min ago';
-    if (sec < 86400) return Math.round(sec / 3600) + ' h ago';
-    return Math.round(sec / 86400) + ' d ago';
-  },
-
-  money(n) {
-    return '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  },
-
-  async refresh() {
-    if (!document.body.classList.contains('is-admin')) return;
-    try {
-      const d = await auth.api('/api/admin');
-      this.renderStats(d);
-      this.buildTransactions(d.recent || []);
-      this.buildWithdrawals(d.pending || []);
-    } catch (err) {
-      const tx = $('#txList');
-      if (tx && !tx.children.length) {
-        tx.innerHTML = '<div class="tx-row" style="justify-content:center;color:#8ea3bf">' +
-          (err && err.message ? err.message : 'Live feed unavailable — retrying…') + '</div>';
-      }
-    }
-  },
-
-  renderStats(d) {
-    $('#adUsers').textContent = Number(d.users_total || 0).toLocaleString('en-US');
-    $('#adUsers24').textContent = '+' + Number(d.users_24h || 0).toLocaleString('en-US');
-    $('#adDeposits').textContent = this.money(d.deposits_24h_usd);
-    $('#adDepCount').textContent = Number(d.deposits_24h_count || 0) + ' completed';
-    $('#adOpenTrades').textContent = Number(d.open_trades || 0).toLocaleString('en-US');
-    $('#adPayouts').textContent = this.money(d.payouts_24h_usd);
-    $('#adPayCount').textContent = Number(d.payouts_24h_count || 0) + ' credited';
-  },
-
-  buildTransactions(rows) {
-    const wrap = $('#txList');
-    if (!wrap) return;
-    if (!rows.length) {
-      wrap.innerHTML = '<div class="tx-row" style="justify-content:center;color:#8ea3bf">No ledger activity yet.</div>';
-      return;
-    }
-    wrap.innerHTML = rows.map(tx => {
-      const amt = Number(tx.amount);
-      const out = tx.kind === 'WITHDRAWAL' || tx.kind === 'STAKE';
-      const signed = (out ? '−' : '+') + this.money(Math.abs(amt));
-      return '<div class="tx-row">' +
-        '<span class="tx-user"><b>' + tx.email + '</b></span>' +
-        '<span class="tx-type ' + (out ? 'withdrawal' : 'deposit') + '">' + tx.kind + '</span>' +
-        '<span>' + (tx.account === 'live' ? 'LIVE' : 'DEMO') + ' · ' + this.rel(tx.created_at) + '</span>' +
-        '<span class="tx-amt">' + signed + '</span>' +
-        '<span class="st-pill st-ok">BOOKED</span>' +
-      '</div>';
-    }).join('');
-  },
-
-  buildWithdrawals(rows) {
-    const wrap = $('#wdList');
-    if (!wrap) return;
-    if (!wrap.dataset.bound) {
-      wrap.addEventListener('click', e => {
-        const btn = e.target.closest('[data-wdact]');
-        if (!btn) return;
-        this.decide(btn.getAttribute('data-wdid'), btn.getAttribute('data-wdact'));
-      });
-      wrap.dataset.bound = '1';
-    }
-    if (!rows.length) {
-      wrap.innerHTML = '<div class="wd-row" style="justify-content:center;color:#8ea3bf">No pending withdrawals.</div>';
-      return;
-    }
-    wrap.innerHTML = rows.map(w =>
-      '<div class="wd-row" data-wd="' + w.id + '">' +
-        '<div class="wd-info">' +
-          '<div class="wd-user">' + w.email + '</div>' +
-          '<div class="wd-meta">' + (w.method_label || 'Withdrawal') + ' · ' + this.rel(w.created_at) + '</div>' +
-        '</div>' +
-        '<span class="wd-amt">' + this.money(w.usd_amount) + '</span>' +
-        '<div class="wd-btns">' +
-          '<button class="wd-btn wd-approve" data-wdact="approve" data-wdid="' + w.id + '">APPROVE</button>' +
-          '<button class="wd-btn wd-reject" data-wdact="reject" data-wdid="' + w.id + '">REJECT</button>' +
-        '</div>' +
-      '</div>'
-    ).join('');
-  },
-
-  async decide(id, action) {
-    const row = $('[data-wd="' + id + '"]');
-    if (row) row.querySelectorAll('.wd-btn').forEach(b => { b.disabled = true; });
-    try {
-      const d = await auth.api('/api/admin', { method: 'POST', body: JSON.stringify({ wdId: id, action: action }) });
-      ui.toast(action === 'approve' ? 't-success' : 't-error',
-        action === 'approve' ? 'Withdrawal approved' : 'Withdrawal rejected — LIVE balance refunded',
-        d.message || 'Ledger updated in Postgres.');
-      this.refresh();
-    } catch (err) {
-      ui.toast('t-error', 'Action failed', (err && err.message ? err.message : 'Please try again.'));
-      if (row) row.querySelectorAll('.wd-btn').forEach(b => { b.disabled = false; });
-    }
-  }
-};
 
 /* ---------------- Accounts switcher (authenticated menu) ----------------
    Demo and real balances are separate Postgres columns and separate ledger
@@ -4041,7 +3772,7 @@ const router = {
   },
   clearToHome() {
     this.view = 'home';
-    document.body.classList.remove('profile', 'authed', 'is-admin');
+    document.body.classList.remove('profile', 'authed');
     history.pushState({ bfx: 'home' }, '', this.urlFor('home'));
   }
 };
@@ -4925,7 +4656,6 @@ function initApp() {
   promoVisual.init();
   profileView.init();
   wallet.init();
-  adminPanel.init();
   accountsPanel.init();
   auth.init();
   initFeedLabels();
