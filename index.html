@@ -176,6 +176,29 @@ input,select{font-family:inherit}
 .mm-link .mono{font-size:.8rem;color:var(--muted-2)}
 .mm-cta{display:flex;flex-direction:column;gap:12px;margin-top:24px}
 .mm-note{margin-top:auto;padding-top:26px;font-size:.78rem;color:var(--muted-2)}
+/* v3.6 — Accounts switcher; menu scrolls on short screens instead of clipping */
+.mobile-menu{max-height:calc(100dvh - var(--nav-h));overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:max(40px, env(safe-area-inset-bottom))}
+.mm-accounts{display:none;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--border-soft);border-radius:14px;background:rgba(13,18,30,.72)}
+body.authed .mm-accounts{display:flex}
+.mma-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:.62rem;font-weight:800;letter-spacing:.14em;color:var(--muted-2)}
+.mma-live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px rgba(0,230,118,.8);animation:mmaPulse 1.6s ease-in-out infinite}
+@keyframes mmaPulse{0%,100%{opacity:1}50%{opacity:.35}}
+.mma-card{border:1px solid var(--border-soft);border-radius:12px;padding:12px;background:var(--surface-2);cursor:pointer;transition:border-color .2s,transform .15s}
+.mma-card.active{border-color:rgba(0,240,255,.55);box-shadow:0 0 0 1px rgba(0,240,255,.25) inset}
+.mma-card:active{transform:scale(.985)}
+.mma-row1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mma-check{font-family:var(--font-mono);font-size:.66rem;color:var(--cyan)}
+.mma-status{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:.64rem;font-weight:700}
+.mma-status .mma-dot{width:6px;height:6px;border-radius:50%}
+.mma-status.ok{color:var(--green)}.mma-status.ok .mma-dot{background:var(--green);box-shadow:0 0 7px rgba(0,230,118,.8)}
+.mma-status.warn{color:#ffb547}.mma-status.warn .mma-dot{background:#ffb547;box-shadow:0 0 7px rgba(255,181,71,.8)}
+.mma-bal{margin-top:8px;font-family:var(--font-mono);font-size:1.15rem;font-weight:800;color:var(--white)}
+.mma-bal.mma-unavail{color:var(--muted);font-size:.9rem}
+.mma-lbl{margin-top:2px;font-size:.66rem;color:var(--muted-2)}
+.mma-reset{margin-top:10px;width:100%;padding:9px 10px;border-radius:9px;border:1px solid rgba(0,240,255,.4);background:var(--cyan-dim);color:var(--cyan);font-family:var(--font-mono);font-size:.68rem;font-weight:800;letter-spacing:.08em;cursor:pointer}
+.mma-reset:active{transform:scale(.97)}
+.mma-live-err{display:none;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding:9px 10px;border:1px solid rgba(255,84,112,.45);border-radius:9px;background:rgba(255,84,112,.08);color:#ff5470;font-size:.72rem}
+#mmaRetry{border:1px solid rgba(255,84,112,.5);background:transparent;color:#ff5470;font-family:var(--font-mono);font-size:.62rem;font-weight:800;padding:5px 9px;border-radius:7px;cursor:pointer}
 
 /* ---------------- Hero ---------------- */
 .hero{position:relative;padding:calc(var(--nav-h) + 66px) 0 84px;overflow:hidden}
@@ -1270,6 +1293,22 @@ body.profile #platform,body.profile #admin{display:none}
           <span class="mm-auth-email" id="mmEmail"></span>
           <span class="mm-auth-sub"><span class="bal-badge demo" id="mmAcctBadge">DEMO</span><span class="mm-auth-name" id="mmName"></span></span>
         </div>
+      </div>
+      <div class="mm-accounts nav-auth-user" id="mmAccounts">
+        <div class="mma-head"><span>ACCOUNTS</span><span class="mma-live-dot"></span></div>
+        <div class="mma-card" id="mmaDemo" data-actmode="demo">
+          <div class="mma-row1"><span class="bal-badge demo">DEMO</span><span class="mma-check" id="mmaDemoCheck"></span></div>
+          <div class="mma-bal" id="mmaDemoBal">$0.00</div>
+          <div class="mma-lbl">Practice funds · isolated ledger</div>
+          <button class="mma-reset" id="mmaResetDemo">Reset to $10,000</button>
+        </div>
+        <div class="mma-card" id="mmaReal" data-actmode="live">
+          <div class="mma-row1"><span class="bal-badge live">LIVE</span><span class="mma-status ok" id="mmaRealStatus"><span class="mma-dot"></span><span id="mmaRealStatusTxt">Verified Ledger</span></span></div>
+          <div class="mma-bal" id="mmaRealBal">$0.00</div>
+          <div class="mma-lbl">Real funds · Neon Postgres</div>
+          <div class="mma-live-err" id="mmaLiveErr"><span>Live balance unavailable</span><button id="mmaRetry">RETRY</button></div>
+        </div>
+        <p class="mma-note">Demo and real balances are separate ledgers — practice funds can never touch your real money.</p>
       </div>
       <button class="btn btn-primary btn-block" data-nav="trade">Terminal</button>
       <button class="btn btn-ghost btn-block" data-nav="profile">Profile</button>
@@ -3389,6 +3428,11 @@ const demo = {
     }
   },
   async openTradeApi(dir) {
+    if (auth.state.mode === 'live' && auth.state.liveGated) {
+      this.showApiError('Live balance unavailable — Retry', 'Your real ledger could not be verified, so LIVE trading is disabled. Retry from Accounts in the menu or below.',
+        () => accountsPanel.refresh(true));
+      return;
+    }
     try {
       const d = await auth.api('/api/trades', {
         method: 'POST',
@@ -3513,7 +3557,7 @@ const demo = {
    persisted in Neon Postgres through /api/trades for logged-in users.
    ============================================================ */
 const auth = {
-  state: { ready: false, authed: false, user: null, demoBalance: 10000, liveBalance: 0, mode: 'demo' },
+  state: { ready: false, authed: false, user: null, demoBalance: 10000, liveBalance: 0, mode: 'demo', liveGated: false },
 
   async api(path, opts) {
     const r = await fetch(API_BASE + path, Object.assign({
@@ -3559,6 +3603,7 @@ const auth = {
     this.state.demoBalance = round2(Number(d.demo_balance));
     this.state.liveBalance = round2(Number(d.live_balance));
     this.state.mode = d.account_mode === 'live' ? 'live' : 'demo';
+    this.state.liveGated = false;
     if (this.state.user && this.state.user.is_admin) {
       document.body.classList.add('is-admin');
       if (typeof adminPanel !== 'undefined') { try { adminPanel.refresh(); } catch (e) {} }
@@ -3590,6 +3635,7 @@ const auth = {
     try { await this.api('/api/auth/logout', { method: 'POST', body: '{}' }); } catch (e) { /* cookie already gone */ }
     this.state.authed = false;
     this.state.user = null;
+    this.state.liveGated = false;
     document.body.classList.remove('authed', 'is-admin');
     router.clearToHome();
     demo.resetToGuest();
@@ -3631,10 +3677,20 @@ const auth = {
     const mmName = $('#mmName');
     if (mmName) {
       const u = this.state.user || {};
-      mmName.textContent = u.display_name || u.username || u.email || '';
+      mmName.textContent = u.display_name || u.username || '';
+      mmName.style.display = mmName.textContent ? '' : 'none';
     }
     if (typeof profileView.refreshDrawerAvatar === 'function') profileView.refreshDrawerAvatar();
     if (document.getElementById('modeSwitch')) this.syncModeSwitch();
+    if (typeof accountsPanel !== 'undefined') accountsPanel.render();
+  },
+
+  applyBalanceUpdate(d) {
+    if (d.demo_balance !== undefined) this.state.demoBalance = round2(Number(d.demo_balance));
+    if (d.live_balance !== undefined) this.state.liveBalance = round2(Number(d.live_balance));
+    if (d.account_mode) this.state.mode = d.account_mode === 'live' ? 'live' : 'demo';
+    this.state.liveGated = false;
+    this.refreshChrome();
   },
 
   async switchMode(mode) {
@@ -3642,11 +3698,8 @@ const auth = {
     const sw = document.getElementById('modeSwitch');
     if (sw) sw.querySelectorAll('.mode-opt').forEach(b => { b.disabled = true; });
     try {
-      const d = await this.api('/api/profile', { method: 'PATCH', body: JSON.stringify({ account_mode: mode }) });
-      this.state.mode = d.account_mode === 'live' ? 'live' : 'demo';
-      this.state.liveBalance = Number(d.live_balance);
-      this.state.demoBalance = Number(d.demo_balance);
-      this.refreshChrome();
+      const d = await this.api('/api/account/mode', { method: 'POST', body: JSON.stringify({ mode: mode }) });
+      this.applyBalanceUpdate(d);
       if (typeof demo !== 'undefined') {
         if (demo._serverMode) demo.enterServerMode();
         else { demo.balance = this.state.mode === 'live' ? this.state.liveBalance : this.state.demoBalance; demo.renderBalance(false); demo.renderBalances(); }
@@ -3669,8 +3722,8 @@ const auth = {
 
 /* ---------------- Admin control center (server-backed session) ----------------
    Admin visibility comes from is_admin in /api/me — no credentials or
-   backdoor checks exist in this bundle. The transaction and withdrawal
-   tables below remain clearly-labeled illustrative demo data. */
+   backdoor checks exist in this bundle. Every stat, transaction and
+   withdrawal decision here is queried live from Postgres via /api/admin. */
 const adminPanel = {
   timer: null,
 
@@ -3782,6 +3835,92 @@ const adminPanel = {
     } catch (err) {
       ui.toast('t-error', 'Action failed', (err && err.message ? err.message : 'Please try again.'));
       if (row) row.querySelectorAll('.wd-btn').forEach(b => { b.disabled = false; });
+    }
+  }
+};
+
+/* ---------------- Accounts switcher (authenticated menu) ----------------
+   Demo and real balances are separate Postgres columns and separate ledger
+   accounts. This panel never mixes them: the real card refuses to render a
+   number it could not verify from /api/me, and LIVE trading stays blocked
+   (auth.state.liveGated) until the ledger loads. */
+const accountsPanel = {
+  init() {
+    const reset = $('#mmaResetDemo');
+    if (reset) reset.addEventListener('click', e => { e.stopPropagation(); this.resetDemo(); });
+    const retry = $('#mmaRetry');
+    if (retry) retry.addEventListener('click', e => { e.stopPropagation(); this.refresh(true); });
+    ['#mmaDemo', '#mmaReal'].forEach(sel => {
+      const card = $(sel);
+      if (card) card.addEventListener('click', () => {
+        const mode = card.getAttribute('data-actmode');
+        if (mode !== auth.state.mode) auth.switchMode(mode);
+      });
+    });
+  },
+
+  onOpen() {
+    if (!auth.state.authed) return;
+    this.render();
+    this.refresh(false);
+  },
+
+  render() {
+    const wrap = $('#mmAccounts');
+    if (!wrap || !auth.state.authed) return;
+    $('#mmaDemoBal').textContent = fmtMoney(auth.state.demoBalance);
+    $('#mmaDemoCheck').textContent = auth.state.mode === 'demo' ? '✓ Active' : '';
+    $('#mmaDemo').classList.toggle('active', auth.state.mode === 'demo');
+    $('#mmaReal').classList.toggle('active', auth.state.mode === 'live');
+    const realBal = $('#mmaRealBal');
+    if (auth.state.liveGated) {
+      realBal.textContent = '— unavailable —';
+      realBal.classList.add('mma-unavail');
+      $('#mmaLiveErr').style.display = 'flex';
+    } else {
+      realBal.textContent = fmtMoney(auth.state.liveBalance);
+      realBal.classList.remove('mma-unavail');
+      $('#mmaLiveErr').style.display = 'none';
+      const st = $('#mmaRealStatus');
+      const funded = Number(auth.state.liveBalance) > 0;
+      st.className = 'mma-status ' + (funded ? 'ok' : 'warn');
+      $('#mmaRealStatusTxt').textContent = funded ? 'Verified Ledger' : 'Deposit Required';
+    }
+  },
+
+  async refresh(notify) {
+    if (!auth.state.authed) return;
+    try {
+      const d = await auth.api('/api/me');
+      auth.applyBalanceUpdate(d);
+      this.render();
+      if (notify) ui.toast('t-success', 'Live balance verified', 'Real ledger data loaded from Postgres.');
+    } catch (err) {
+      auth.state.liveGated = true;
+      this.render();
+      if (notify) ui.toast('t-error', 'Live balance unavailable', (err && err.message ? err.message : 'Real trading stays disabled until the ledger loads.'));
+    }
+  },
+
+  async resetDemo() {
+    if (!auth.state.authed) return;
+    if (auth.state.mode === 'live') {
+      ui.toast('t-error', 'Demo reset blocked', 'You are on the LIVE account — switch to Demo to reset practice funds.');
+      return;
+    }
+    if (!window.confirm('Reset the DEMO balance to $10,000.00?\nOpen demo trades keep running — only the practice balance changes.')) return;
+    try {
+      const d = await auth.api('/api/account/reset-demo', { method: 'POST', body: '{}' });
+      auth.state.demoBalance = round2(Number(d.demo_balance));
+      if (auth.state.mode === 'demo' && typeof demo !== 'undefined') {
+        demo.balance = auth.state.demoBalance;
+        demo.renderBalance(false);
+        demo.renderBalances();
+      }
+      this.render();
+      ui.toast('t-success', 'Demo account reset', 'Practice balance restored to $10,000.00 — logged in the demo ledger.');
+    } catch (err) {
+      ui.toast('t-error', 'Reset failed', (err && err.message ? err.message : 'Please try again.'));
     }
   }
 };
@@ -4593,6 +4732,7 @@ const nav = {
       burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
       menu.setAttribute('aria-hidden', open ? 'false' : 'true');
       document.body.classList.toggle('menu-open', open);
+      if (open && typeof accountsPanel !== 'undefined') accountsPanel.onOpen();
     });
     $$('#mobileMenu a').forEach(a => a.addEventListener('click', () => this.closeMenu()));
     // scroll spy
@@ -4757,6 +4897,7 @@ function initApp() {
   profileView.init();
   wallet.init();
   adminPanel.init();
+  accountsPanel.init();
   auth.init();
   initFeedLabels();
   renderLoop.start();
