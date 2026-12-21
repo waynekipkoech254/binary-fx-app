@@ -747,6 +747,9 @@ body.authed .mm-link{display:none}
 .nav-user-chip{max-width:140px}
 .mm-auth-card{display:none;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--border-soft);border-radius:14px;background:var(--surface-2)}
 body.authed .mm-auth-card{display:flex}
+/* Admin Console entry — visible only for admin sessions (body.is-admin set in applySession) */
+.mm-nav-item.admin-item{display:none}
+body.authed.is-admin .mm-nav-item.admin-item{display:flex;color:var(--cyan)}
 .mm-auth-top{display:flex;align-items:center;gap:12px;margin-bottom:4px}
 .mm-auth-id{display:flex;flex-direction:column;gap:4px;min-width:0}
 .mm-auth-email{font-family:var(--font-mono);font-size:.74rem;color:var(--white);word-break:break-all;line-height:1.35}
@@ -1230,6 +1233,7 @@ body.profile #platform{display:none}
         </div>
       </div>
       <div class="mm-navlist nav-auth-user" id="mmNavList">
+        <button class="mm-nav-item admin-item" id="mmAdminLink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Admin Console</button>
         <button class="mm-nav-item primary" data-nav="trade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 17 9 11 13 14 21 6"/><path d="M3 21h18"/></svg>Terminal</button>
         <button class="mm-nav-item" data-nav="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Profile &amp; Settings</button>
         <button class="mm-nav-item" data-share-btn><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m8.7 10.6 6.6-3.8"/><path d="m8.7 13.4 6.6 3.8"/></svg>Share BINARY FX</button>
@@ -3443,6 +3447,11 @@ const auth = {
     if (logout) logout.addEventListener('click', () => this.logout());
     const mLogout = $('#mLogout');
     if (mLogout) mLogout.addEventListener('click', () => this.logout());
+    const adminLink = $('#mmAdminLink');
+    if (adminLink) adminLink.addEventListener('click', () => {
+      if (typeof nav !== 'undefined' && nav.closeMenu) nav.closeMenu();
+      window.location.href = '/admin';
+    });
     router.init();
     this.fetchSession();
   },
@@ -3467,6 +3476,8 @@ const auth = {
     this.state.liveBalance = round2(Number(d.live_balance));
     this.state.mode = d.account_mode === 'live' ? 'live' : 'demo';
     this.state.liveGated = false;
+    /* Admin Console entry in the account menu — admins only, never shown to regular users. */
+    document.body.classList.toggle('is-admin', !!(this.state.user && this.state.user.is_admin));
     if (typeof wallet !== 'undefined' && wallet.applyProfile) { try { wallet.applyProfile(); } catch (e) {} }
   },
 
@@ -3476,8 +3487,9 @@ const auth = {
     this.enterTerminal(true);
     const isAdmin = !!(d.user && d.user.is_admin);
     ui.toast('t-success', isAdmin ? 'Admin access granted' : 'Logged in — welcome back',
-      isAdmin ? 'Admin Control Center unlocked below your terminal.'
+      isAdmin ? 'Opening the admin console…'
               : 'Session stored in an HTTP-only cookie — refreshing keeps you in the terminal.');
+    if (isAdmin) setTimeout(() => { window.location.href = '/admin'; }, 650);
     return d;
   },
 
@@ -3495,7 +3507,7 @@ const auth = {
     this.state.authed = false;
     this.state.user = null;
     this.state.liveGated = false;
-    document.body.classList.remove('authed');
+    document.body.classList.remove('authed', 'is-admin');
     router.clearToHome();
     demo.resetToGuest();
     this.refreshChrome();
@@ -3772,7 +3784,7 @@ const router = {
   },
   clearToHome() {
     this.view = 'home';
-    document.body.classList.remove('profile', 'authed');
+    document.body.classList.remove('profile', 'authed', 'is-admin');
     history.pushState({ bfx: 'home' }, '', this.urlFor('home'));
   }
 };
