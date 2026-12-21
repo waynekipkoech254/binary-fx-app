@@ -176,29 +176,38 @@ input,select{font-family:inherit}
 .mm-link .mono{font-size:.8rem;color:var(--muted-2)}
 .mm-cta{display:flex;flex-direction:column;gap:12px;margin-top:24px}
 .mm-note{margin-top:auto;padding-top:26px;font-size:.78rem;color:var(--muted-2)}
-/* v3.6 — Accounts switcher; menu scrolls on short screens instead of clipping */
+/* v3.7 — compact account switcher + clean nav list; menu scrolls on short screens */
 .mobile-menu{max-height:calc(100dvh - var(--nav-h));overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:max(40px, env(safe-area-inset-bottom))}
-.mm-accounts{display:none;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--border-soft);border-radius:14px;background:rgba(13,18,30,.72)}
+body.authed .mm-auth-card{padding:12px 14px}
+.mm-accounts{display:none;flex-direction:column;gap:8px}
 body.authed .mm-accounts{display:flex}
-.mma-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:.62rem;font-weight:800;letter-spacing:.14em;color:var(--muted-2)}
-.mma-live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px rgba(0,230,118,.8);animation:mmaPulse 1.6s ease-in-out infinite}
-@keyframes mmaPulse{0%,100%{opacity:1}50%{opacity:.35}}
-.mma-card{border:1px solid var(--border-soft);border-radius:12px;padding:12px;background:var(--surface-2);cursor:pointer;transition:border-color .2s,transform .15s}
-.mma-card.active{border-color:rgba(0,240,255,.55);box-shadow:0 0 0 1px rgba(0,240,255,.25) inset}
-.mma-card:active{transform:scale(.985)}
-.mma-row1{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.mma-check{font-family:var(--font-mono);font-size:.66rem;color:var(--cyan)}
-.mma-status{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:.64rem;font-weight:700}
-.mma-status .mma-dot{width:6px;height:6px;border-radius:50%}
-.mma-status.ok{color:var(--green)}.mma-status.ok .mma-dot{background:var(--green);box-shadow:0 0 7px rgba(0,230,118,.8)}
-.mma-status.warn{color:#ffb547}.mma-status.warn .mma-dot{background:#ffb547;box-shadow:0 0 7px rgba(255,181,71,.8)}
-.mma-bal{margin-top:8px;font-family:var(--font-mono);font-size:1.15rem;font-weight:800;color:var(--white)}
-.mma-bal.mma-unavail{color:var(--muted);font-size:.9rem}
-.mma-lbl{margin-top:2px;font-size:.66rem;color:var(--muted-2)}
-.mma-reset{margin-top:10px;width:100%;padding:9px 10px;border-radius:9px;border:1px solid rgba(0,240,255,.4);background:var(--cyan-dim);color:var(--cyan);font-family:var(--font-mono);font-size:.68rem;font-weight:800;letter-spacing:.08em;cursor:pointer}
-.mma-reset:active{transform:scale(.97)}
-.mma-live-err{display:none;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding:9px 10px;border:1px solid rgba(255,84,112,.45);border-radius:9px;background:rgba(255,84,112,.08);color:#ff5470;font-size:.72rem}
-#mmaRetry{border:1px solid rgba(255,84,112,.5);background:transparent;color:#ff5470;font-family:var(--font-mono);font-size:.62rem;font-weight:800;padding:5px 9px;border-radius:7px;cursor:pointer}
+.mma-seg{display:flex;gap:4px;padding:4px;border:1px solid var(--border-soft);border-radius:12px;background:rgba(13,18,30,.72)}
+.mma-seg-opt{flex:1;padding:8px 0;border-radius:9px;border:0;background:transparent;color:var(--muted);font-family:var(--font-mono);font-size:.72rem;font-weight:800;letter-spacing:.12em;cursor:pointer;transition:background .18s,color .18s}
+.mma-seg-opt.active{background:var(--cyan-dim);color:var(--cyan);box-shadow:0 0 0 1px rgba(0,240,255,.35) inset}
+.mma-seg-opt:active{transform:scale(.98)}
+.mma-card{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid var(--border-soft);border-left:2px solid var(--cyan);border-radius:12px;background:var(--surface-2)}
+.mma-row{display:flex;justify-content:space-between;align-items:center;gap:10px;min-width:0}
+.mma-bal{font-family:var(--font-mono);font-size:1.3rem;font-weight:800;color:var(--white);line-height:1.1}
+.mma-bal.mma-unavail{color:var(--muted);font-size:.95rem}
+.mma-st{font-family:var(--font-mono);font-size:.64rem;font-weight:700;letter-spacing:.05em;color:var(--cyan);white-space:nowrap}
+.mma-st.warn{color:#ffb547}
+.mma-st.err{color:#ff5470}
+.mma-row-foot{margin-top:2px}
+.mma-lbl{font-size:.68rem;color:var(--muted-2)}
+.mma-act{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;border:1px solid rgba(0,240,255,.4);background:var(--cyan-dim);color:var(--cyan);font-family:var(--font-mono);font-size:.66rem;font-weight:800;letter-spacing:.06em;cursor:pointer}
+.mma-act svg{width:12px;height:12px}
+.mma-act:active{transform:scale(.97)}
+.mma-act.ghost{border-color:rgba(0,230,118,.4);background:var(--green-dim);color:var(--green)}
+.mma-live-err{display:none;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid rgba(255,84,112,.45);border-radius:9px;background:rgba(255,84,112,.08);color:#ff5470;font-size:.7rem}
+#mmaRetry{border:1px solid rgba(255,84,112,.5);background:transparent;color:#ff5470;font-family:var(--font-mono);font-size:.6rem;font-weight:800;padding:4px 9px;border-radius:7px;cursor:pointer}
+.mm-navlist{display:flex;flex-direction:column;gap:6px}
+.mm-nav-item{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:11px;border:1px solid var(--border-soft);background:rgba(18,24,38,.55);color:var(--white);font-size:.9rem;font-weight:600;cursor:pointer;text-align:left}
+.mm-nav-item svg{width:15px;height:15px;color:var(--muted);flex:0 0 auto}
+.mm-nav-item:active{transform:scale(.99)}
+.mm-nav-item.primary{background:var(--cyan-dim);border-color:rgba(0,240,255,.4);color:var(--cyan)}
+.mm-nav-item.primary svg{color:var(--cyan)}
+.mm-nav-item.danger{color:var(--muted);border-color:transparent;background:transparent}
+.mm-nav-item.danger svg{color:#ff5470}
 
 /* ---------------- Hero ---------------- */
 .hero{position:relative;padding:calc(var(--nav-h) + 66px) 0 84px;overflow:hidden}
@@ -1295,25 +1304,26 @@ body.profile #platform,body.profile #admin{display:none}
         </div>
       </div>
       <div class="mm-accounts nav-auth-user" id="mmAccounts">
-        <div class="mma-head"><span>ACCOUNTS</span><span class="mma-live-dot"></span></div>
-        <div class="mma-card" id="mmaDemo" data-actmode="demo">
-          <div class="mma-row1"><span class="bal-badge demo">DEMO</span><span class="mma-check" id="mmaDemoCheck"></span></div>
-          <div class="mma-bal" id="mmaDemoBal">$0.00</div>
-          <div class="mma-lbl">Practice funds · isolated ledger</div>
-          <button class="mma-reset" id="mmaResetDemo">Reset to $10,000</button>
+        <div class="mma-seg" role="tablist" aria-label="Account mode">
+          <button class="mma-seg-opt" id="mmaSegDemo" data-actmode="demo">DEMO</button>
+          <button class="mma-seg-opt" id="mmaSegLive" data-actmode="live">LIVE</button>
         </div>
-        <div class="mma-card" id="mmaReal" data-actmode="live">
-          <div class="mma-row1"><span class="bal-badge live">LIVE</span><span class="mma-status ok" id="mmaRealStatus"><span class="mma-dot"></span><span id="mmaRealStatusTxt">Verified Ledger</span></span></div>
-          <div class="mma-bal" id="mmaRealBal">$0.00</div>
-          <div class="mma-lbl">Real funds · Neon Postgres</div>
+        <div class="mma-card" id="mmaActiveCard">
+          <div class="mma-row"><span class="mma-bal" id="mmaActiveBal">$0.00</span><span class="mma-st" id="mmaActiveSt">Active</span></div>
+          <div class="mma-row mma-row-foot">
+            <span class="mma-lbl" id="mmaActiveLbl">Demo Account</span>
+            <button class="mma-act" id="mmaActDemo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>Reset</button>
+            <button class="mma-act ghost" id="mmaActDeposit" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Deposit</button>
+          </div>
           <div class="mma-live-err" id="mmaLiveErr"><span>Live balance unavailable</span><button id="mmaRetry">RETRY</button></div>
         </div>
-        <p class="mma-note">Demo and real balances are separate ledgers — practice funds can never touch your real money.</p>
       </div>
-      <button class="btn btn-primary btn-block" data-nav="trade">Terminal</button>
-      <button class="btn btn-ghost btn-block" data-nav="profile">Profile</button>
-      <button class="btn btn-ghost btn-block" data-share-btn>Share BINARY FX</button>
-      <button class="btn btn-ghost btn-block" id="mLogout">Log Out</button>
+      <div class="mm-navlist nav-auth-user" id="mmNavList">
+        <button class="mm-nav-item primary" data-nav="trade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 17 9 11 13 14 21 6"/><path d="M3 21h18"/></svg>Terminal</button>
+        <button class="mm-nav-item" data-nav="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Profile &amp; Settings</button>
+        <button class="mm-nav-item" data-share-btn><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m8.7 10.6 6.6-3.8"/><path d="m8.7 13.4 6.6 3.8"/></svg>Share BINARY FX</button>
+        <button class="mm-nav-item danger" id="mLogout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><path d="M21 12H9"/></svg>Log Out</button>
+      </div>
     </div>
   </div>
   <p class="mm-note" id="mmFeedNote">Market data: feed pending.</p>
@@ -3554,7 +3564,7 @@ const demo = {
    Auth — the HTTP-only cookie session is the single source of truth.
    Credentials never live in the client bundle: login/signup post to
    /api/auth/*, every mount verifies /api/me, and trade data is
-   persisted in Neon Postgres through /api/trades for logged-in users.
+   persisted server-side through /api/trades for logged-in users.
    ============================================================ */
 const auth = {
   state: { ready: false, authed: false, user: null, demoBalance: 10000, liveBalance: 0, mode: 'demo', liveGated: false },
@@ -3846,17 +3856,28 @@ const adminPanel = {
    (auth.state.liveGated) until the ledger loads. */
 const accountsPanel = {
   init() {
-    const reset = $('#mmaResetDemo');
+    const reset = $('#mmaActDemo');
     if (reset) reset.addEventListener('click', e => { e.stopPropagation(); this.resetDemo(); });
+    const dep = $('#mmaActDeposit');
+    if (dep) dep.addEventListener('click', e => { e.stopPropagation(); this.goDeposit(); });
     const retry = $('#mmaRetry');
     if (retry) retry.addEventListener('click', e => { e.stopPropagation(); this.refresh(true); });
-    ['#mmaDemo', '#mmaReal'].forEach(sel => {
-      const card = $(sel);
-      if (card) card.addEventListener('click', () => {
-        const mode = card.getAttribute('data-actmode');
+    ['#mmaSegDemo', '#mmaSegLive'].forEach(sel => {
+      const b = $(sel);
+      if (b) b.addEventListener('click', () => {
+        const mode = b.getAttribute('data-actmode');
         if (mode !== auth.state.mode) auth.switchMode(mode);
       });
     });
+  },
+
+  goDeposit() {
+    if (typeof nav !== 'undefined' && nav.closeMenu) nav.closeMenu();
+    router.set('profile', 'push');
+    setTimeout(() => {
+      const w = document.getElementById('walletCard');
+      if (w) w.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 420);
   },
 
   onOpen() {
@@ -3868,23 +3889,31 @@ const accountsPanel = {
   render() {
     const wrap = $('#mmAccounts');
     if (!wrap || !auth.state.authed) return;
-    $('#mmaDemoBal').textContent = fmtMoney(auth.state.demoBalance);
-    $('#mmaDemoCheck').textContent = auth.state.mode === 'demo' ? '✓ Active' : '';
-    $('#mmaDemo').classList.toggle('active', auth.state.mode === 'demo');
-    $('#mmaReal').classList.toggle('active', auth.state.mode === 'live');
-    const realBal = $('#mmaRealBal');
-    if (auth.state.liveGated) {
-      realBal.textContent = '— unavailable —';
-      realBal.classList.add('mma-unavail');
+    const live = auth.state.mode === 'live';
+    $('#mmaSegDemo').classList.toggle('active', !live);
+    $('#mmaSegLive').classList.toggle('active', live);
+    $('#mmaActiveLbl').textContent = live ? 'Real Account' : 'Demo Account';
+    $('#mmaActDemo').style.display = live ? 'none' : '';
+    $('#mmaActDeposit').style.display = live ? '' : 'none';
+    const bal = $('#mmaActiveBal');
+    const st = $('#mmaActiveSt');
+    if (live && auth.state.liveGated) {
+      bal.textContent = '— unavailable —';
+      bal.classList.add('mma-unavail');
+      st.textContent = 'Retry needed';
+      st.className = 'mma-st err';
       $('#mmaLiveErr').style.display = 'flex';
     } else {
-      realBal.textContent = fmtMoney(auth.state.liveBalance);
-      realBal.classList.remove('mma-unavail');
+      bal.textContent = fmtMoney(live ? auth.state.liveBalance : auth.state.demoBalance);
+      bal.classList.remove('mma-unavail');
       $('#mmaLiveErr').style.display = 'none';
-      const st = $('#mmaRealStatus');
-      const funded = Number(auth.state.liveBalance) > 0;
-      st.className = 'mma-status ' + (funded ? 'ok' : 'warn');
-      $('#mmaRealStatusTxt').textContent = funded ? 'Verified Ledger' : 'Deposit Required';
+      if (live && Number(auth.state.liveBalance) <= 0) {
+        st.textContent = 'Deposit required';
+        st.className = 'mma-st warn';
+      } else {
+        st.textContent = 'Active';
+        st.className = 'mma-st';
+      }
     }
   },
 
@@ -3894,11 +3923,11 @@ const accountsPanel = {
       const d = await auth.api('/api/me');
       auth.applyBalanceUpdate(d);
       this.render();
-      if (notify) ui.toast('t-success', 'Live balance verified', 'Real ledger data loaded from Postgres.');
+      if (notify) ui.toast('t-success', 'Live balance verified', 'Ledger data loaded — you are ready to trade.');
     } catch (err) {
       auth.state.liveGated = true;
       this.render();
-      if (notify) ui.toast('t-error', 'Live balance unavailable', (err && err.message ? err.message : 'Real trading stays disabled until the ledger loads.'));
+      if (notify) ui.toast('t-error', 'Live balance unavailable', (err && err.message ? err.message : 'Real trading stays disabled until your balance loads.'));
     }
   },
 
@@ -3918,7 +3947,7 @@ const accountsPanel = {
         demo.renderBalances();
       }
       this.render();
-      ui.toast('t-success', 'Demo account reset', 'Practice balance restored to $10,000.00 — logged in the demo ledger.');
+      ui.toast('t-success', 'Demo account reset', 'Practice balance restored to $10,000.00.');
     } catch (err) {
       ui.toast('t-error', 'Reset failed', (err && err.message ? err.message : 'Please try again.'));
     }
