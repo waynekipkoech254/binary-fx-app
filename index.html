@@ -767,6 +767,28 @@ body.authed .bal-live{display:flex}
 /* ---------------- v3.2 authed header & profile ---------------- */
 .nav-acct-badge{display:none;align-items:center;font-family:var(--font-mono);font-size:.6rem;font-weight:800;letter-spacing:.1em;padding:4px 10px;border-radius:100px;color:var(--cyan);background:var(--cyan-dim);border:1px solid rgba(0,240,255,.35)}
 .nav-acct-badge.live{color:var(--green);background:var(--green-dim);border-color:rgba(0,230,118,.4)}
+/* v3.3 — trading mode switch + wallet (Xdigitex Pay) */
+.mode-switch{display:inline-flex;gap:4px;padding:4px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;vertical-align:middle}
+.mode-opt{font-family:var(--font-mono);font-size:.62rem;font-weight:800;letter-spacing:.08em;padding:6px 14px;border-radius:7px;border:1px solid transparent;background:transparent;color:#8ea3bf;cursor:pointer;transition:.18s}
+.mode-opt.on{background:var(--cyan-dim);color:var(--cyan);border-color:rgba(0,240,255,.35)}
+.mode-opt[data-mode="live"].on{background:var(--green-dim);color:var(--green);border-color:rgba(0,230,118,.4)}
+.mode-opt:disabled{opacity:.55;cursor:wait}
+.wallet-card .wallet-tabs{display:flex;gap:6px;margin:12px 0 16px;flex-wrap:wrap}
+.wtab{font-family:var(--font-mono);font-size:.62rem;font-weight:800;letter-spacing:.08em;padding:7px 14px;border-radius:100px;border:1px solid var(--border);background:transparent;color:#8ea3bf;cursor:pointer;transition:.18s}
+.wtab.on{background:var(--cyan-dim);color:var(--cyan);border-color:rgba(0,240,255,.35)}
+.w-note{font-size:.72rem;line-height:1.55;color:#8ea3bf;margin-top:10px}
+.w-err{display:none;font-size:.78rem;color:#ff5470;background:rgba(255,84,112,.1);border:1px solid rgba(255,84,112,.3);border-radius:8px;padding:8px 10px;margin:10px 0}
+.w-dep-result{display:none;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:12px;font-size:.85rem;line-height:1.5}
+.w-dep-result p{margin:6px 0}
+.w-qr{max-width:180px;border-radius:8px;margin-top:8px;display:block}
+.pay-table{width:100%;border-collapse:collapse;font-size:.8rem}
+.pay-table th,.pay-table td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+.pay-table th{font-family:var(--font-mono);font-size:.62rem;letter-spacing:.08em;color:#8ea3bf;text-transform:uppercase}
+.pay-status{font-family:var(--font-mono);font-size:.6rem;font-weight:800;letter-spacing:.06em;padding:3px 9px;border-radius:100px}
+.pay-status.completed{color:var(--green);background:var(--green-dim);border:1px solid rgba(0,230,118,.4)}
+.pay-status.pending{color:#ffb300;background:rgba(255,179,0,.12);border:1px solid rgba(255,179,0,.35)}
+.pay-status.failed{color:#ff5470;background:rgba(255,84,112,.12);border:1px solid rgba(255,84,112,.3)}
+.pay-status.processing{color:var(--cyan);background:var(--cyan-dim);border:1px solid rgba(0,240,255,.35)}
 body.authed .nav-acct-badge{display:inline-flex}
 body.authed .nav-auth-user.nav-link{display:inline-flex}
 body.authed.is-admin .nav-admin{display:inline-flex}
@@ -1354,6 +1376,10 @@ body.profile #platform,body.profile #admin{display:none}
           </div>
         </div>
         <div class="demo-top-right">
+          <div class="mode-switch" id="modeSwitch" role="group" aria-label="Trading account mode">
+            <button type="button" class="mode-opt on" data-mode="demo">DEMO</button>
+            <button type="button" class="mode-opt" data-mode="live">LIVE</button>
+          </div>
           <button class="btn-reset" id="btnReset">Reset Demo</button>
         </div>
       </div>
@@ -1566,6 +1592,83 @@ body.profile #platform,body.profile #admin{display:none}
             <div class="sum-row"><span class="sum-label">Member since</span><span class="sum-val" id="sumMemberSince">—</span></div>
             <div class="sum-row"><span class="sum-label">Demo balance</span><span class="sum-val money" id="sumDemo">—</span></div>
             <div class="sum-row"><span class="sum-label">Live balance</span><span class="sum-val money" id="sumLive">—</span></div>
+          </div>
+        </div>
+        <div class="profile-card wallet-card" style="margin-top:22px" id="walletCard">
+          <div class="pcard-title">Wallet — Deposit · Withdraw · History</div>
+          <div class="wallet-tabs">
+            <button type="button" class="wtab on" data-wtab="deposit">DEPOSIT</button>
+            <button type="button" class="wtab" data-wtab="withdraw">WITHDRAW</button>
+            <button type="button" class="wtab" data-wtab="history">HISTORY</button>
+          </div>
+          <div id="wtab-deposit">
+            <form id="depositForm" novalidate>
+              <fieldset id="depFieldset">
+                <div class="profile-form">
+                  <div class="pf-field full">
+                    <label for="depMethod">Payment method</label>
+                    <select id="depMethod">
+                      <option value="mobile">Mobile Money — STK push, 14 countries</option>
+                      <option value="card">Card — Visa / Mastercard (global)</option>
+                      <option value="crypto">Crypto — USDT / BTC / ETH / BNB (global)</option>
+                    </select>
+                  </div>
+                  <div class="pf-field full" id="depCountryRow">
+                    <label for="depCountry">Country</label>
+                    <select id="depCountry"></select>
+                  </div>
+                  <div class="pf-field full" id="depPhoneRow">
+                    <label for="depPhone">Phone number (international format)</label>
+                    <input type="tel" id="depPhone" maxlength="20" placeholder="+254712345678" autocomplete="tel">
+                  </div>
+                  <div class="pf-field full">
+                    <label for="depAmount">Amount <span id="depCurHint"></span></label>
+                    <input type="number" id="depAmount" min="1" step="0.01" placeholder="1000" inputmode="decimal">
+                  </div>
+                </div>
+                <div class="w-err" id="depErr"></div>
+                <button type="submit" class="btn btn-primary btn-block" id="depSubmit">
+                  <span class="spinner" aria-hidden="true"></span><span class="btn-txt">Deposit</span>
+                </button>
+              </fieldset>
+            </form>
+            <div class="w-dep-result" id="depResult"></div>
+            <p class="w-note">Completed deposits are credited to your LIVE balance in USD; the applied rate is recorded on every transaction. Card payments are charged in KES by the provider; crypto settles on-chain. Mobile money covers all 14 supported corridors — Benin, Burkina Faso, Cameroon, Côte d'Ivoire, DR Congo, Gabon, Kenya, Republic of the Congo, Rwanda, Senegal, Sierra Leone, Uganda and Zambia.</p>
+          </div>
+          <div id="wtab-withdraw" style="display:none">
+            <form id="withdrawForm" novalidate>
+              <fieldset id="wdFieldset">
+                <div class="profile-form">
+                  <div class="pf-field full">
+                    <label for="wdAmount">Amount (USD) — available: <b id="wdAvail">$0.00</b></label>
+                    <input type="number" id="wdAmount" min="1" step="0.01" placeholder="50" inputmode="decimal">
+                  </div>
+                  <div class="pf-field full">
+                    <label for="wdCurrency">Receive in</label>
+                    <select id="wdCurrency"></select>
+                  </div>
+                  <div class="pf-field full">
+                    <label for="wdPhone">Receiving mobile money number</label>
+                    <input type="tel" id="wdPhone" maxlength="20" placeholder="+254712345678" autocomplete="tel">
+                  </div>
+                </div>
+                <div class="w-err" id="wdErr"></div>
+                <button type="submit" class="btn btn-primary btn-block" id="wdSubmit">
+                  <span class="spinner" aria-hidden="true"></span><span class="btn-txt">Withdraw</span>
+                </button>
+              </fieldset>
+            </form>
+            <div class="w-dep-result" id="wdResult"></div>
+            <p class="w-note">Withdrawals go to mobile money within minutes. The provider applies a 3% transfer fee; per-currency minimums apply (KES 10 · ZMW 5 · SLE 5 · XOF/XAF/RWF/UGX 500 · CDF 1,000).</p>
+          </div>
+          <div id="wtab-history" style="display:none">
+            <div style="overflow-x:auto">
+              <table class="pay-table" id="payTable">
+                <thead><tr><th>Date</th><th>Type</th><th>Method</th><th>Amount</th><th>USD</th><th>Status</th></tr></thead>
+                <tbody id="payHistory"><tr><td colspan="6" class="w-note">Loading…</td></tr></tbody>
+              </table>
+            </div>
+            <p class="w-note">Deposits credit automatically once the provider confirms the payment; if a confirmation is delayed it lands on the next status check.</p>
           </div>
         </div>
       </div>
@@ -3404,6 +3507,36 @@ const auth = {
       mmName.textContent = u.display_name || u.username || u.email || '';
     }
     if (typeof profileView.refreshDrawerAvatar === 'function') profileView.refreshDrawerAvatar();
+    if (document.getElementById('modeSwitch')) this.syncModeSwitch();
+  },
+
+  async switchMode(mode) {
+    if (!this.state.authed || this.state.mode === mode) return;
+    const sw = document.getElementById('modeSwitch');
+    if (sw) sw.querySelectorAll('.mode-opt').forEach(b => { b.disabled = true; });
+    try {
+      const d = await this.api('/api/profile', { method: 'PATCH', body: JSON.stringify({ account_mode: mode }) });
+      this.state.mode = d.account_mode === 'live' ? 'live' : 'demo';
+      this.state.liveBalance = Number(d.live_balance);
+      this.state.demoBalance = Number(d.demo_balance);
+      this.refreshChrome();
+      if (typeof demo !== 'undefined') {
+        if (demo._serverMode) demo.enterServerMode();
+        else { demo.balance = this.state.mode === 'live' ? this.state.liveBalance : this.state.demoBalance; demo.renderBalance(false); demo.renderBalances(); }
+      }
+      if (typeof wallet !== 'undefined') wallet.enter();
+    } catch (err) {
+      if (typeof demo !== 'undefined' && demo.showApiError) demo.showApiError('Could not switch account', err && err.message ? err.message : 'Please try again.');
+    } finally {
+      if (sw) sw.querySelectorAll('.mode-opt').forEach(b => { b.disabled = false; });
+      this.syncModeSwitch();
+    }
+  },
+
+  syncModeSwitch() {
+    const sw = document.getElementById('modeSwitch');
+    if (!sw) return;
+    sw.querySelectorAll('.mode-opt').forEach(b => b.classList.toggle('on', b.dataset.mode === this.state.mode));
   }
 };
 
@@ -3577,6 +3710,234 @@ const router = {
   }
 };
 
+/* ---------------- Wallet: deposits, withdrawals, history (Xdigitex Pay) ---------------- */
+const BFX_PAY_COUNTRIES = [
+  { code: 'BJ', name: 'Benin', dial: '+229', cur: 'XOF' },
+  { code: 'BF', name: 'Burkina Faso', dial: '+226', cur: 'XOF' },
+  { code: 'CM', name: 'Cameroon', dial: '+237', cur: 'XAF' },
+  { code: 'CI', name: "Côte d'Ivoire", dial: '+225', cur: 'XOF' },
+  { code: 'CD', name: 'DR Congo', dial: '+243', cur: 'CDF' },
+  { code: 'GA', name: 'Gabon', dial: '+241', cur: 'XAF' },
+  { code: 'KE', name: 'Kenya', dial: '+254', cur: 'KES' },
+  { code: 'CG', name: 'Republic of the Congo', dial: '+242', cur: 'XAF' },
+  { code: 'RW', name: 'Rwanda', dial: '+250', cur: 'RWF' },
+  { code: 'SN', name: 'Senegal', dial: '+221', cur: 'XOF' },
+  { code: 'SL', name: 'Sierra Leone', dial: '+232', cur: 'SLE' },
+  { code: 'UG', name: 'Uganda', dial: '+256', cur: 'UGX' },
+  { code: 'ZM', name: 'Zambia', dial: '+260', cur: 'ZMW' }
+];
+const BFX_PAY_MIN_WD = { XOF: 500, XAF: 500, CDF: 1000, KES: 10, RWF: 500, UGX: 500, ZMW: 5, SLE: 5 };
+
+const wallet = {
+  _pollHandle: null,
+
+  init() {
+    const depCountry = $('#depCountry');
+    if (!depCountry) return;
+    depCountry.innerHTML = BFX_PAY_COUNTRIES.map(c =>
+      '<option value="' + c.code + '">' + c.name + ' (' + c.dial + ' · ' + c.cur + ')</option>').join('');
+    $('#wdCurrency').innerHTML = Object.keys(BFX_PAY_MIN_WD).map(c =>
+      '<option value="' + c + '">' + c + '</option>').join('');
+    document.querySelectorAll('[data-wtab]').forEach(b =>
+      b.addEventListener('click', () => this.showTab(b.dataset.wtab)));
+    $('#depMethod').addEventListener('change', () => this.syncMethod());
+    $('#depCountry').addEventListener('change', () => this.syncCountry());
+    $('#depositForm').addEventListener('submit', e => this.deposit(e));
+    $('#withdrawForm').addEventListener('submit', e => this.withdraw(e));
+    document.querySelectorAll('#modeSwitch .mode-opt').forEach(b =>
+      b.addEventListener('click', () => auth.switchMode(b.dataset.mode)));
+    this.syncMethod();
+    const back = new URLSearchParams(location.search).get('payment');
+    if (back) {
+      this.showTab('history');
+      setTimeout(() => this.pollReference(back, true), 1200);
+      history.replaceState({}, '', location.pathname + (location.hash || ''));
+    }
+  },
+
+  enter() {
+    if (!auth.state.authed) return;
+    $('#wdAvail').textContent = fmtMoney(auth.state.liveBalance);
+    this.loadHistory();
+  },
+
+  showTab(name) {
+    ['deposit', 'withdraw', 'history'].forEach(t => {
+      const pane = $('#wtab-' + t);
+      if (pane) pane.style.display = t === name ? 'block' : 'none';
+    });
+    document.querySelectorAll('[data-wtab]').forEach(b => b.classList.toggle('on', b.dataset.wtab === name));
+    if (name === 'withdraw') $('#wdAvail').textContent = fmtMoney(auth.state.liveBalance);
+    if (name === 'history') this.loadHistory();
+  },
+
+  syncMethod() {
+    const mobile = $('#depMethod').value === 'mobile';
+    $('#depCountryRow').style.display = mobile ? 'block' : 'none';
+    $('#depPhoneRow').style.display = mobile ? 'block' : 'none';
+    $('#depAmount').placeholder = mobile ? '1000' : '100';
+    this.syncCountry();
+  },
+
+  syncCountry() {
+    if ($('#depMethod').value !== 'mobile') { $('#depCurHint').textContent = '(USD)'; return; }
+    const c = BFX_PAY_COUNTRIES.find(x => x.code === $('#depCountry').value) || BFX_PAY_COUNTRIES[6];
+    $('#depCurHint').textContent = '(' + c.cur + ' · credited to LIVE in USD)';
+  },
+
+  setBusy(fsId, btnId, busy) {
+    const f = $('#' + fsId); if (f) f.disabled = busy;
+    const b = $('#' + btnId); if (b) b.classList.toggle('loading', busy);
+  },
+
+  showErr(id, msg) {
+    const el = $('#' + id);
+    if (el) { el.textContent = msg || ''; el.style.display = msg ? 'block' : 'none'; }
+  },
+
+  updateBalances() {
+    auth.refreshChrome();
+    if (typeof demo !== 'undefined') demo.renderBalances();
+    const sumLive = $('#sumLive');
+    if (sumLive) sumLive.textContent = fmtMoney(auth.state.liveBalance);
+    $('#wdAvail').textContent = fmtMoney(auth.state.liveBalance);
+  },
+
+  async deposit(e) {
+    e.preventDefault();
+    this.showErr('depErr', '');
+    const method = $('#depMethod').value;
+    const amount = Number($('#depAmount').value);
+    if (!(amount > 0) || !isFinite(amount)) return this.showErr('depErr', 'Enter a valid deposit amount.');
+    const payload = { method, amount };
+    if (method === 'mobile') {
+      payload.country = $('#depCountry').value;
+      payload.phone = $('#depPhone').value.trim().replace(/[\s()-]/g, '');
+      if (!/^\+[0-9]{8,15}$/.test(payload.phone)) {
+        return this.showErr('depErr', 'Enter your number in international format, e.g. +254712345678.');
+      }
+    }
+    this.setBusy('depFieldset', 'depSubmit', true);
+    try {
+      const d = await auth.api('/api/payments/initiate', { method: 'POST', body: JSON.stringify(payload) });
+      this.renderDepResult(d);
+      if (method === 'card' && d.redirect_url) {
+        setTimeout(() => { window.location.href = d.redirect_url; }, 900);
+      }
+      this.loadHistory();
+    } catch (err) {
+      this.showErr('depErr', err && err.message ? err.message : 'Deposit failed — please try again.');
+    } finally {
+      this.setBusy('depFieldset', 'depSubmit', false);
+    }
+  },
+
+  renderDepResult(d) {
+    const el = $('#depResult');
+    el.style.display = 'block';
+    let html = '<b>' + (d.method_label || d.method || 'Deposit') + '</b> · ' + d.currency + ' ' +
+      Number(d.amount).toLocaleString('en-US') +
+      (d.usd_amount ? ' → <b>$' + d.usd_amount + '</b> LIVE credit on completion' : '');
+    html += '<p>' + (d.message || '') + '</p>';
+    if (d.redirect_url) html += '<p><a class="btn btn-primary" href="' + d.redirect_url + '">Open secure checkout</a></p>';
+    if (d.checkout_url) {
+      html += '<p><a class="btn btn-primary" href="' + d.checkout_url + '" target="_blank" rel="noopener">Open checkout</a> <span class="w-note">' + d.reference + '</span></p>';
+      if (d.qrcode_link) html += '<img class="w-qr" src="' + d.qrcode_link + '" alt="Payment QR code">';
+    }
+    if (d.method === 'mobile') html += '<p class="w-note">Reference ' + d.reference + ' — keep this tab open; your LIVE balance updates automatically once you confirm the prompt.</p>';
+    el.innerHTML = html;
+    if (d.method === 'mobile') this.pollReference(d.reference);
+  },
+
+  pollReference(reference, notify) {
+    clearTimeout(this._pollHandle);
+    const tick = async () => {
+      try {
+        const d = await auth.api('/api/payments/status?reference=' + encodeURIComponent(reference));
+        if (d.status === 'completed') {
+          auth.state.liveBalance = d.live_balance;
+          this.updateBalances();
+          if (notify) this.renderDepResult({
+            method: 'mobile', method_label: 'Deposit confirmed',
+            amount: d.amount, currency: d.currency,
+            message: 'Payment confirmed — $' + d.usd_amount + ' credited to your LIVE balance.'
+          });
+          this.loadHistory();
+          return;
+        }
+        if (d.status === 'failed') { this.loadHistory(); return; }
+      } catch (err) { /* transient — keep polling */ }
+      this._pollHandle = setTimeout(tick, 8000);
+    };
+    tick();
+  },
+
+  async withdraw(e) {
+    e.preventDefault();
+    this.showErr('wdErr', '');
+    const amount = Number($('#wdAmount').value);
+    const currency = $('#wdCurrency').value;
+    const phone = $('#wdPhone').value.trim().replace(/[\s()-]/g, '');
+    if (!(amount > 0) || !isFinite(amount)) return this.showErr('wdErr', 'Enter a valid USD amount.');
+    if (amount > auth.state.liveBalance) {
+      return this.showErr('wdErr', 'Amount exceeds your LIVE balance (' + fmtMoney(auth.state.liveBalance) + ').');
+    }
+    if (!/^\+[0-9]{8,15}$/.test(phone)) {
+      return this.showErr('wdErr', 'Enter the receiving number in international format, e.g. +254712345678.');
+    }
+    this.setBusy('wdFieldset', 'wdSubmit', true);
+    try {
+      const d = await auth.api('/api/payments/withdraw', {
+        method: 'POST',
+        body: JSON.stringify({ amount, currency, account_number: phone })
+      });
+      auth.state.liveBalance = d.live_balance;
+      this.updateBalances();
+      const el = $('#wdResult');
+      el.style.display = 'block';
+      el.innerHTML = '<b>' + (d.message || 'Withdrawal submitted.') + '</b><p>' +
+        d.currency + ' ' + Number(d.amount_local).toLocaleString('en-US') + ' → ' + phone +
+        ' · reference ' + d.reference + '</p>';
+      $('#wdAmount').value = '';
+      this.loadHistory();
+    } catch (err) {
+      this.showErr('wdErr', err && err.message ? err.message : 'Withdrawal failed — please try again.');
+    } finally {
+      this.setBusy('wdFieldset', 'wdSubmit', false);
+    }
+  },
+
+  async loadHistory() {
+    if (!auth.state.authed) return;
+    try {
+      const d = await auth.api('/api/payments/list');
+      auth.state.liveBalance = d.live_balance;
+      this.updateBalances();
+      const tb = $('#payHistory');
+      if (!d.payments.length) {
+        tb.innerHTML = '<tr><td colspan="6" class="w-note">No deposits or withdrawals yet.</td></tr>';
+        return;
+      }
+      tb.innerHTML = d.payments.map(p => {
+        const when = new Date(p.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        const usd = p.usd_amount != null
+          ? (p.kind === 'deposit' ? '+$' + p.usd_amount : '−$' + Math.abs(Number(p.usd_amount)))
+          : '—';
+        return '<tr><td>' + when + '</td><td>' + p.kind.toUpperCase() + '</td><td>' +
+          (p.method_label || p.gateway || '—') + '</td><td>' + p.currency + ' ' +
+          Number(p.amount).toLocaleString('en-US') + '</td><td>' + usd + '</td><td><span class="pay-status ' +
+          p.status + '">' + p.status.toUpperCase() + '</span></td></tr>';
+      }).join('');
+      const hasPending = d.payments.some(p => p.kind === 'deposit' && p.status === 'pending');
+      if (!hasPending) clearTimeout(this._pollHandle);
+    } catch (err) {
+      const tb = $('#payHistory');
+      if (tb) tb.innerHTML = '<tr><td colspan="6" class="w-note">' +
+        (err && err.message ? err.message : 'Could not load history.') + '</td></tr>';
+    }
+  }
+};
+
 /* ---------------- Profile & account settings view ---------------- */
 const profileView = {
   init() {
@@ -3591,6 +3952,7 @@ const profileView = {
   enter() {
     if (!auth.state.authed) return;
     this.load();
+    wallet.enter();
   },
 
   async load() {
@@ -4178,6 +4540,7 @@ function initApp() {
   floatCards.init();
   promoVisual.init();
   profileView.init();
+  wallet.init();
   adminPanel.init();
   auth.init();
   initFeedLabels();
