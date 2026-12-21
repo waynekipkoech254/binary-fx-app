@@ -1640,8 +1640,8 @@ body.profile #platform,body.profile #admin{display:none}
                     <input type="tel" id="depPhone" maxlength="20" placeholder="+254712345678" autocomplete="tel">
                   </div>
                   <div class="pf-field full">
-                    <label for="depAmount">Amount <span id="depCurHint"></span></label>
-                    <input type="number" id="depAmount" min="1" step="0.01" placeholder="1000" inputmode="decimal">
+                    <label for="depAmount">Amount — minimum $5 <span id="depCurHint"></span></label>
+                    <input type="number" id="depAmount" min="5" step="0.01" placeholder="1000" inputmode="decimal">
                   </div>
                 </div>
                 <div class="w-err" id="depErr"></div>
@@ -1747,12 +1747,12 @@ body.profile #platform,body.profile #admin{display:none}
         <div class="astat">
           <div class="astat-num" id="adUsers">184,932</div>
           <div class="astat-lbl">Total Users</div>
-          <div class="trend"><span class="tri-up"></span>+1,204 today · simulated</div>
+          <div class="trend"><span class="tri-up"></span><span id="adUsers24">+0</span> joined in 24h · live</div>
         </div>
         <div class="astat">
           <div class="astat-num" id="adDeposits">$1,248,560</div>
           <div class="astat-lbl">Deposits · 24h</div>
-          <div class="trend"><span class="tri-up"></span>+8.4% vs yesterday · simulated</div>
+          <div class="trend"><span class="tri-up"></span><span id="adDepCount">0</span> completed in 24h · live</div>
         </div>
         <div class="astat">
           <div class="astat-num" id="adOpenTrades">0</div>
@@ -1762,20 +1762,20 @@ body.profile #platform,body.profile #admin{display:none}
         <div class="astat">
           <div class="astat-num" id="adPayouts">$812,430</div>
           <div class="astat-lbl">Trader Payouts · 24h</div>
-          <div class="trend"><span class="tri-up"></span>+5.1% vs yesterday · simulated</div>
+          <div class="trend"><span class="tri-up"></span><span id="adPayCount">0</span> credited in 24h · live</div>
         </div>
       </div>
       <div class="admin-grid">
         <div class="admin-col">
-          <div class="panel-title">Recent Transactions <span class="open-count">simulated</span></div>
+          <div class="panel-title">Recent Transactions <span class="open-count">live · postgres</span></div>
           <div id="txList"></div>
         </div>
         <div class="admin-col">
-          <div class="panel-title">Pending Withdrawals <span class="open-count">simulated</span></div>
+          <div class="panel-title">Pending Withdrawals <span class="open-count">live · postgres</span></div>
           <div id="wdList"></div>
         </div>
       </div>
-      <p class="admin-note">Admin console — transaction and withdrawal records shown here are illustrative sample data until the payments backend goes live. User sessions and trade settlements are verified server-side against Postgres.</p>
+      <p class="admin-note">Admin console — every figure and record here is queried live from Postgres (users, ledger entries, payments, trades) and refreshes every 10 seconds. Approving a withdrawal marks the payment completed; rejecting it refunds the LIVE balance automatically.</p>
     </div>
   </div>
 </section>
@@ -2139,6 +2139,11 @@ body.profile #platform,body.profile #admin{display:none}
         <select id="suCountry"></select>
         <div class="ferr" id="eSuCountry">Please choose your country.</div>
       </div>
+      <div class="field" id="fSuPhone">
+        <label for="suPhone">Phone number (Mobile Money)</label>
+        <input type="tel" id="suPhone" placeholder="+254712345678" autocomplete="tel">
+        <div class="ferr" id="eSuPhone">Enter a valid phone number, e.g. +254712345678.</div>
+      </div>
       <div class="field" id="fSuEmail">
         <label for="suEmail">Email address</label>
         <input type="email" id="suEmail" placeholder="you@example.com" autocomplete="email">
@@ -2335,6 +2340,8 @@ class TerminalChart {
     this.minimal = !!opts.minimal;
     this.asset = null;
     this.ticksPerCandle = opts.ticksPerCandle || 20;
+    this.hover = null;
+    if (!opts.minimal) this.attachPointer();
     this.maxCandles = opts.maxCandles || 62;
     this.maxPoints = opts.maxPoints || 150;
     this.candles = [];
@@ -2515,7 +2522,18 @@ class TerminalChart {
     ctx.fillStyle = CH_CYAN;
     ctx.fill();
 
-    if (!this.minimal) this.drawOverlays(ctx, plotW, top, plotH, yOf, head.p, a);
+    if (!this.minimal) {
+      this.drawOverlays(ctx, plotW, top, plotH, yOf, head.p, a);
+      this.drawCross(ctx, plotW, top, plotH, yOf, {
+        priceAt: y => max - (y - top) / plotH * (max - min),
+        lines: () => {
+          let best = null, bd = Infinity;
+          s.forEach(pt => { const d = Math.abs(xOf(pt.t) - this.hover.x); if (d < bd) { bd = d; best = pt; } });
+          if (!best) return [];
+          return [{ t: new Date(best.t).toLocaleTimeString('en-US', { hour12: false }) + '  ' + fmtNum(best.p, a.digits), c: '#00f0ff' }];
+        }
+      });
+    }
   }
 
   drawCandles() {
@@ -2562,6 +2580,72 @@ class TerminalChart {
     });
 
     this.drawOverlays(ctx, plotW, top, plotH, yOf, this.animPrice, a);
+    this.drawCross(ctx, plotW, top, plotH, yOf, {
+      priceAt: y => max - (y - top) / plotH * (max - min),
+      lines: () => {
+        const idx = Math.min(this.candles.length - 1, Math.max(0, Math.floor(this.hover.x / (plotW / this.candles.length))));
+        const c = this.candles[idx];
+        const up = c.c >= c.o;
+        return [
+          { t: 'O ' + fmtNum(c.o, a.digits), c: '#8ea3bf' },
+          { t: 'H ' + fmtNum(c.h, a.digits), c: '#8ea3bf' },
+          { t: 'L ' + fmtNum(c.l, a.digits), c: '#8ea3bf' },
+          { t: 'C ' + fmtNum(c.c, a.digits), c: up ? '#00e28a' : '#ff5470' }
+        ];
+      }
+    });
+  }
+
+  attachPointer() {
+    const cv = this.canvas;
+    cv.addEventListener('pointermove', e => {
+      const r = cv.getBoundingClientRect();
+      this.hover = { x: e.clientX - r.left, y: e.clientY - r.top };
+      this.draw();
+    });
+    cv.addEventListener('pointerleave', () => { this.hover = null; this.draw(); });
+  }
+
+  /* Hover crosshair: dashed guides, price label on the axis and a tooltip
+     (time + price on the area chart, OHLC on candles) */
+  drawCross(ctx, plotW, top, plotH, yOf, info) {
+    const h = this.hover;
+    if (!h || h.x < 0 || h.x > plotW || h.y < top || h.y > top + plotH) return;
+    const a = ASSETS[this.asset];
+    ctx.save();
+    ctx.strokeStyle = 'rgba(140,170,200,.5)';
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(h.x, top); ctx.lineTo(h.x, top + plotH); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, h.y); ctx.lineTo(plotW, h.y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#0b1220';
+    ctx.fillRect(plotW + 1, h.y - 8, 62, 16);
+    ctx.strokeStyle = 'rgba(0,240,255,.5)';
+    ctx.strokeRect(plotW + 1.5, h.y - 7.5, 61, 15);
+    ctx.fillStyle = '#00f0ff';
+    ctx.font = '10px "JetBrains Mono", monospace';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillText(fmtNum(info.priceAt(h.y), a.digits), plotW + 6, h.y);
+    const lines = info.lines();
+    if (lines.length) {
+      const wBox = Math.max.apply(null, lines.map(l => ctx.measureText(l.t).width)) + 16;
+      const hBox = lines.length * 14 + 10;
+      let bx = h.x + 12;
+      if (bx + wBox > plotW - 4) bx = h.x - wBox - 12;
+      const by = Math.min(Math.max(h.y - hBox / 2, top + 2), top + plotH - hBox - 2);
+      ctx.fillStyle = 'rgba(7,12,20,.94)';
+      ctx.strokeStyle = 'rgba(0,240,255,.35)';
+      ctx.beginPath();
+      ctx.rect(bx, by, wBox, hBox);
+      ctx.fill(); ctx.stroke();
+      lines.forEach((l, i) => {
+        ctx.fillStyle = l.c || '#dbe7f5';
+        ctx.fillText(l.t, bx + 8, by + 12 + i * 14);
+      });
+    }
+    ctx.restore();
   }
 
   /* Entry lines for open positions + the glowing current-price line and badge */
@@ -3475,7 +3559,11 @@ const auth = {
     this.state.demoBalance = round2(Number(d.demo_balance));
     this.state.liveBalance = round2(Number(d.live_balance));
     this.state.mode = d.account_mode === 'live' ? 'live' : 'demo';
-    if (this.state.user && this.state.user.is_admin) document.body.classList.add('is-admin');
+    if (this.state.user && this.state.user.is_admin) {
+      document.body.classList.add('is-admin');
+      if (typeof adminPanel !== 'undefined') { try { adminPanel.refresh(); } catch (e) {} }
+    }
+    if (typeof wallet !== 'undefined' && wallet.applyProfile) { try { wallet.applyProfile(); } catch (e) {} }
   },
 
   async login(email, password) {
@@ -3489,8 +3577,8 @@ const auth = {
     return d;
   },
 
-  async signup(email, password, name, country) {
-    const d = await this.api('/api/auth/signup', { method: 'POST', body: JSON.stringify({ email: email, password: password, name: name, country: country || '' }) });
+  async signup(email, password, name, country, phone) {
+    const d = await this.api('/api/auth/signup', { method: 'POST', body: JSON.stringify({ email: email, password: password, name: name, country: country || '', phone: phone || '' }) });
     this.applySession(d);
     this.enterTerminal(true);
     ui.toast('t-success', 'Account created' + (name ? ', ' + name.split(' ')[0] : ''),
@@ -3584,76 +3672,117 @@ const auth = {
    backdoor checks exist in this bundle. The transaction and withdrawal
    tables below remain clearly-labeled illustrative demo data. */
 const adminPanel = {
-  transactions: [
-    { user: 'j.m***@gmail.com',    type: 'DEPOSIT',    method: 'Visa •• 4291',     amount: '$1,000.00', status: 'COMPLETED' },
-    { user: 't.o***@outlook.com',  type: 'WITHDRAWAL', method: 'BTC wallet',       amount: '$2,450.00', status: 'PENDING'   },
-    { user: 'a.k***@proton.me',    type: 'DEPOSIT',    method: 'USDT (TRC-20)',    amount: '$5,000.00', status: 'COMPLETED' },
-    { user: 'm.s***@gmail.com',    type: 'BONUS',      method: 'Welcome promo',    amount: '$500.00',   status: 'COMPLETED' },
-    { user: 'r.f***@yahoo.com',    type: 'WITHDRAWAL', method: 'Bank wire •• 8842',amount: '$7,800.00', status: 'PENDING'   },
-    { user: 'l.p***@gmail.com',    type: 'DEPOSIT',    method: 'Mastercard •• 1104',amount: '$250.00',  status: 'COMPLETED' }
-  ],
-  withdrawals: [
-    { id: 'w1', user: 't.o***@outlook.com', method: 'BTC wallet',        amount: '$2,450.00', requested: '12 min ago' },
-    { id: 'w2', user: 'r.f***@yahoo.com',   method: 'Bank wire •• 8842', amount: '$7,800.00', requested: '41 min ago' },
-    { id: 'w3', user: 'd.h***@gmail.com',   method: 'USDT (TRC-20)',     amount: '$930.00',   requested: '1 h ago'    }
-  ],
+  timer: null,
 
   init() {
     const logout = $('#adminLogout');
     if (logout) logout.addEventListener('click', () => auth.logout());
-    this.buildTransactions();
-    this.buildWithdrawals();
+    this.refresh();
+    this.timer = setInterval(() => this.refresh(), 10000);
   },
 
-  buildTransactions() {
+  rel(iso) {
+    const sec = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+    if (sec < 60) return Math.round(sec) + 's ago';
+    if (sec < 3600) return Math.round(sec / 60) + ' min ago';
+    if (sec < 86400) return Math.round(sec / 3600) + ' h ago';
+    return Math.round(sec / 86400) + ' d ago';
+  },
+
+  money(n) {
+    return '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  },
+
+  async refresh() {
+    if (!document.body.classList.contains('is-admin')) return;
+    try {
+      const d = await auth.api('/api/admin');
+      this.renderStats(d);
+      this.buildTransactions(d.recent || []);
+      this.buildWithdrawals(d.pending || []);
+    } catch (err) {
+      const tx = $('#txList');
+      if (tx && !tx.children.length) {
+        tx.innerHTML = '<div class="tx-row" style="justify-content:center;color:#8ea3bf">' +
+          (err && err.message ? err.message : 'Live feed unavailable — retrying…') + '</div>';
+      }
+    }
+  },
+
+  renderStats(d) {
+    $('#adUsers').textContent = Number(d.users_total || 0).toLocaleString('en-US');
+    $('#adUsers24').textContent = '+' + Number(d.users_24h || 0).toLocaleString('en-US');
+    $('#adDeposits').textContent = this.money(d.deposits_24h_usd);
+    $('#adDepCount').textContent = Number(d.deposits_24h_count || 0) + ' completed';
+    $('#adOpenTrades').textContent = Number(d.open_trades || 0).toLocaleString('en-US');
+    $('#adPayouts').textContent = this.money(d.payouts_24h_usd);
+    $('#adPayCount').textContent = Number(d.payouts_24h_count || 0) + ' credited';
+  },
+
+  buildTransactions(rows) {
     const wrap = $('#txList');
     if (!wrap) return;
-    wrap.innerHTML = this.transactions.map(tx =>
-      '<div class="tx-row">' +
-        '<span class="tx-user"><b>' + tx.user + '</b></span>' +
-        '<span class="tx-type ' + tx.type.toLowerCase() + '">' + tx.type + '</span>' +
-        '<span>' + tx.method + '</span>' +
-        '<span class="tx-amt">' + tx.amount + '</span>' +
-        '<span class="st-pill ' + (tx.status === 'COMPLETED' ? 'st-ok' : tx.status === 'PENDING' ? 'st-pend' : 'st-fail') + '">' + tx.status + '</span>' +
-      '</div>'
-    ).join('');
+    if (!rows.length) {
+      wrap.innerHTML = '<div class="tx-row" style="justify-content:center;color:#8ea3bf">No ledger activity yet.</div>';
+      return;
+    }
+    wrap.innerHTML = rows.map(tx => {
+      const amt = Number(tx.amount);
+      const out = tx.kind === 'WITHDRAWAL' || tx.kind === 'STAKE';
+      const signed = (out ? '−' : '+') + this.money(Math.abs(amt));
+      return '<div class="tx-row">' +
+        '<span class="tx-user"><b>' + tx.email + '</b></span>' +
+        '<span class="tx-type ' + (out ? 'withdrawal' : 'deposit') + '">' + tx.kind + '</span>' +
+        '<span>' + (tx.account === 'live' ? 'LIVE' : 'DEMO') + ' · ' + this.rel(tx.created_at) + '</span>' +
+        '<span class="tx-amt">' + signed + '</span>' +
+        '<span class="st-pill st-ok">BOOKED</span>' +
+      '</div>';
+    }).join('');
   },
 
-  buildWithdrawals() {
+  buildWithdrawals(rows) {
     const wrap = $('#wdList');
     if (!wrap) return;
-    wrap.innerHTML = this.withdrawals.map(w =>
+    if (!wrap.dataset.bound) {
+      wrap.addEventListener('click', e => {
+        const btn = e.target.closest('[data-wdact]');
+        if (!btn) return;
+        this.decide(btn.getAttribute('data-wdid'), btn.getAttribute('data-wdact'));
+      });
+      wrap.dataset.bound = '1';
+    }
+    if (!rows.length) {
+      wrap.innerHTML = '<div class="wd-row" style="justify-content:center;color:#8ea3bf">No pending withdrawals.</div>';
+      return;
+    }
+    wrap.innerHTML = rows.map(w =>
       '<div class="wd-row" data-wd="' + w.id + '">' +
         '<div class="wd-info">' +
-          '<div class="wd-user">' + w.user + '</div>' +
-          '<div class="wd-meta">' + w.method + ' · ' + w.requested + '</div>' +
+          '<div class="wd-user">' + w.email + '</div>' +
+          '<div class="wd-meta">' + (w.method_label || 'Withdrawal') + ' · ' + this.rel(w.created_at) + '</div>' +
         '</div>' +
-        '<span class="wd-amt">' + w.amount + '</span>' +
+        '<span class="wd-amt">' + this.money(w.usd_amount) + '</span>' +
         '<div class="wd-btns">' +
           '<button class="wd-btn wd-approve" data-wdact="approve" data-wdid="' + w.id + '">APPROVE</button>' +
           '<button class="wd-btn wd-reject" data-wdact="reject" data-wdid="' + w.id + '">REJECT</button>' +
         '</div>' +
       '</div>'
     ).join('');
-    wrap.addEventListener('click', e => {
-      const btn = e.target.closest('[data-wdact]');
-      if (!btn) return;
-      this.decide(btn.getAttribute('data-wdid'), btn.getAttribute('data-wdact'));
-    });
   },
 
-  decide(id, action) {
+  async decide(id, action) {
     const row = $('[data-wd="' + id + '"]');
-    if (!row) return;
-    const w = this.withdrawals.find(x => x.id === id);
-    row.querySelectorAll('.wd-btn').forEach(b => { b.disabled = true; });
-    const verdict = document.createElement('span');
-    verdict.className = 'wd-done ' + (action === 'approve' ? 'st-ok' : 'st-fail');
-    verdict.textContent = action === 'approve' ? '✓ APPROVED' : '✕ REJECTED';
-    row.querySelector('.wd-btns').replaceChildren(verdict);
-    ui.toast(action === 'approve' ? 't-success' : 't-error',
-      action === 'approve' ? 'Withdrawal approved' : 'Withdrawal rejected',
-      (w ? w.user + ' · ' + w.amount : 'Request') + ' — simulated action, no funds are moved in this demo.');
+    if (row) row.querySelectorAll('.wd-btn').forEach(b => { b.disabled = true; });
+    try {
+      const d = await auth.api('/api/admin', { method: 'POST', body: JSON.stringify({ wdId: id, action: action }) });
+      ui.toast(action === 'approve' ? 't-success' : 't-error',
+        action === 'approve' ? 'Withdrawal approved' : 'Withdrawal rejected — LIVE balance refunded',
+        d.message || 'Ledger updated in Postgres.');
+      this.refresh();
+    } catch (err) {
+      ui.toast('t-error', 'Action failed', (err && err.message ? err.message : 'Please try again.'));
+      if (row) row.querySelectorAll('.wd-btn').forEach(b => { b.disabled = false; });
+    }
   }
 };
 
@@ -3778,6 +3907,11 @@ const wallet = {
         BFX_PAY_COUNTRIES.map(c => '<option value="' + c.code + '">' + c.name + ' (' + c.cur + ')</option>').join('') +
         '<option value="OT">Other / International (USD)</option>';
     }
+      suC.addEventListener('change', () => {
+        const c = BFX_PAY_COUNTRIES.find(x => x.code === suC.value);
+        const sp = $('#suPhone');
+        if (c && c.dial && sp) sp.placeholder = c.dial + '712345678';
+      });
     const depCountry = $('#depCountry');
     if (!depCountry) return;
     depCountry.innerHTML = BFX_PAY_COUNTRIES.map(c =>
@@ -3801,7 +3935,7 @@ const wallet = {
     }
   },
 
-  enter() {
+  applyProfile() {
     if (!auth.state.authed) return;
     const u = auth.state.user || {};
     const cc = String(u.country || '').toUpperCase();
@@ -3812,12 +3946,19 @@ const wallet = {
     }
     const cur = String(u.preferred_currency || '').toUpperCase();
     if (cur && BFX_PAY_MIN_WD[cur]) $('#wdCurrency').value = cur;
+    const ph = String(u.phone || '').trim();
+    if (ph) { $('#depPhone').value = ph; $('#wdPhone').value = ph; }
     if (dial) {
       if (!$('#depPhone').value) $('#depPhone').placeholder = dial + '712345678';
       if (!$('#wdPhone').value) $('#wdPhone').placeholder = dial + '712345678';
     }
-    $('#wdAvail').textContent = fmtMoney(auth.state.liveBalance);
     this.renderEquiv();
+  },
+
+  enter() {
+    if (!auth.state.authed) return;
+    this.applyProfile();
+    $('#wdAvail').textContent = fmtMoney(auth.state.liveBalance);
     this.loadHistory();
   },
 
@@ -3880,6 +4021,7 @@ const wallet = {
     const method = $('#depMethod').value;
     const amount = Number($('#depAmount').value);
     if (!(amount > 0) || !isFinite(amount)) return this.showErr('depErr', 'Enter a valid deposit amount.');
+    if (amount < 5) return this.showErr('depErr', 'Minimum deposit on a real account is $5.00.');
     const payload = { method, amount };
     if (method === 'mobile') {
       payload.country = $('#depCountry').value;
@@ -4401,6 +4543,7 @@ const modals = {
       bad = this.setErr('fSuEmail', 'eSuEmail', !EMAIL_RE.test($('#suEmail').value.trim())) || bad;
       bad = this.setErr('fSuPass', 'eSuPass', $('#suPass').value.length < 8) || bad;
       bad = this.setErr('fSuCountry', 'eSuCountry', !$('#suCountry').value) || bad;
+      bad = this.setErr('fSuPhone', 'eSuPhone', !/^\+?[0-9]{7,15}$/.test($('#suPhone').value.replace(/[\s()-]/g, ''))) || bad;
     }
     if (bad) return;
     const btn = isLogin ? $('#loginSubmit') : $('#signupSubmit');
@@ -4413,7 +4556,7 @@ const modals = {
         if (isLogin) {
           await auth.login($('#loginEmail').value.trim(), $('#loginPass').value);
         } else {
-          await auth.signup($('#suEmail').value.trim(), $('#suPass').value, $('#suName').value.trim(), $('#suCountry').value);
+          await auth.signup($('#suEmail').value.trim(), $('#suPass').value, $('#suName').value.trim(), $('#suCountry').value, $('#suPhone').value.trim());
         }
         this.close('authOverlay');
         form.reset();
