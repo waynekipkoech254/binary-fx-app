@@ -1069,6 +1069,19 @@ body.profile #platform,body.profile #admin{display:none}
 }
 .field input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,240,255,.12)}
 .field input::placeholder{color:var(--muted-2)}
+.field select{width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:11px;color:var(--white);font-size:1rem;padding:13px 14px;transition:border-color .2s;appearance:none;-webkit-appearance:none}
+.field select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,240,255,.12)}
+.field select option{background:var(--surface-2);color:var(--white)}
+/* v3.4 — mobile header: email chip + logout duplicated in the drawer; keep the hamburger reachable */
+@media (max-width: 700px){
+  #navUser,#navLogout{display:none!important}
+}
+@media (max-width: 480px){
+  .nav-actions{gap:6px}
+}
+/* v3.4 — terminal timeframe chips */
+.cp-right .tf-chips{padding:0;flex-wrap:wrap}
+.wal-equiv{font-size:.72rem;color:#8ea3bf;font-weight:600;letter-spacing:.02em;margin-left:auto;font-family:var(--font-mono)}
 .field.invalid input{border-color:var(--red)}
 .auth-form{display:none}
 .auth-form.show{display:block}
@@ -1405,6 +1418,11 @@ body.profile #platform,body.profile #admin{display:none}
                 <button class="mt-btn active" id="modeArea" aria-pressed="true">LINE</button>
                 <button class="mt-btn" id="modeCandles" aria-pressed="false">CANDLES</button>
               </div>
+              <div class="tf-chips" id="demoTf" role="group" aria-label="Chart timeframe">
+                <button class="tf-chip" data-ticks="8">1m</button>
+                <button class="tf-chip active" data-ticks="20">5m</button>
+                <button class="tf-chip" data-ticks="40">15m</button>
+              </div>
             </div>
           </div>
           <div class="cp-canvas-wrap"><canvas id="demoChart" aria-label="Live demo asset chart"></canvas></div>
@@ -1534,7 +1552,7 @@ body.profile #platform,body.profile #admin{display:none}
               </div>
               <div class="pf-field">
                 <label for="pfCurrency">Preferred currency</label>
-                <select id="pfCurrency"><option>USD</option><option>EUR</option><option>GBP</option><option>KES</option></select>
+                <select id="pfCurrency"><option>USD</option><option>EUR</option><option>GBP</option><option>KES</option><option>XOF</option><option>XAF</option><option>CDF</option><option>UGX</option><option>RWF</option><option>ZMW</option><option>SLE</option></select>
                 <div class="perr" id="peCurrency"></div>
               </div>
               <div class="pf-field">
@@ -1595,7 +1613,7 @@ body.profile #platform,body.profile #admin{display:none}
           </div>
         </div>
         <div class="profile-card wallet-card" style="margin-top:22px" id="walletCard">
-          <div class="pcard-title">Wallet — Deposit · Withdraw · History</div>
+          <div class="pcard-title" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">Wallet — Deposit · Withdraw · History<span class="wal-equiv" id="walEquiv"></span></div>
           <div class="wallet-tabs">
             <button type="button" class="wtab on" data-wtab="deposit">DEPOSIT</button>
             <button type="button" class="wtab" data-wtab="withdraw">WITHDRAW</button>
@@ -2115,6 +2133,11 @@ body.profile #platform,body.profile #admin{display:none}
         <label for="suName">Full name</label>
         <input type="text" id="suName" placeholder="Alex Carter" autocomplete="name">
         <div class="ferr" id="eSuName">Please enter your full name.</div>
+      </div>
+      <div class="field" id="fSuCountry">
+        <label for="suCountry">Country</label>
+        <select id="suCountry"></select>
+        <div class="ferr" id="eSuCountry">Please choose your country.</div>
       </div>
       <div class="field" id="fSuEmail">
         <label for="suEmail">Email address</label>
@@ -2858,6 +2881,22 @@ const demo = {
     });
     this.els.btnCall.addEventListener('click', () => this.openTrade('CALL'));
     this.els.btnPut.addEventListener('click', () => this.openTrade('PUT'));
+    $$('#demoTf .tf-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        $$('#demoTf .tf-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        const n = parseInt(chip.getAttribute('data-ticks'), 10);
+        this.chart.setTicksPerCandle(n);
+        try { localStorage.setItem('bfx_tf', String(n)); } catch (e) {}
+      });
+    });
+    let savedTf = 20;
+    try { savedTf = parseInt(localStorage.getItem('bfx_tf') || '20', 10) || 20; } catch (e) {}
+    if (savedTf !== 20) {
+      this.chart.setTicksPerCandle(savedTf);
+      const sc = document.querySelector('#demoTf .tf-chip[data-ticks="' + savedTf + '"]');
+      if (sc) { document.querySelectorAll('#demoTf .tf-chip').forEach(c => c.classList.remove('active')); sc.classList.add('active'); }
+    }
 
     this.els.modeArea.addEventListener('click', () => this.setMode('area'));
     this.els.modeCandles.addEventListener('click', () => this.setMode('candle'));
@@ -3450,8 +3489,8 @@ const auth = {
     return d;
   },
 
-  async signup(email, password, name) {
-    const d = await this.api('/api/auth/signup', { method: 'POST', body: JSON.stringify({ email: email, password: password, name: name }) });
+  async signup(email, password, name, country) {
+    const d = await this.api('/api/auth/signup', { method: 'POST', body: JSON.stringify({ email: email, password: password, name: name, country: country || '' }) });
     this.applySession(d);
     this.enterTerminal(true);
     ui.toast('t-success', 'Account created' + (name ? ', ' + name.split(' ')[0] : ''),
@@ -3727,11 +3766,18 @@ const BFX_PAY_COUNTRIES = [
   { code: 'ZM', name: 'Zambia', dial: '+260', cur: 'ZMW' }
 ];
 const BFX_PAY_MIN_WD = { XOF: 500, XAF: 500, CDF: 1000, KES: 10, RWF: 500, UGX: 500, ZMW: 5, SLE: 5 };
+const BFX_PAY_RATES = { USD: 1, USDT: 1, KES: 130, XOF: 600, XAF: 600, CDF: 2850, UGX: 3850, RWF: 1350, ZMW: 27, SLE: 22.5 };
 
 const wallet = {
   _pollHandle: null,
 
   init() {
+    const suC = $('#suCountry');
+    if (suC && !suC.options.length) {
+      suC.innerHTML = '<option value="">Choose your country…</option>' +
+        BFX_PAY_COUNTRIES.map(c => '<option value="' + c.code + '">' + c.name + ' (' + c.cur + ')</option>').join('') +
+        '<option value="OT">Other / International (USD)</option>';
+    }
     const depCountry = $('#depCountry');
     if (!depCountry) return;
     depCountry.innerHTML = BFX_PAY_COUNTRIES.map(c =>
@@ -3757,8 +3803,32 @@ const wallet = {
 
   enter() {
     if (!auth.state.authed) return;
+    const u = auth.state.user || {};
+    const cc = String(u.country || '').toUpperCase();
+    const dial = (BFX_PAY_COUNTRIES.find(c => c.code === cc) || {}).dial;
+    if (cc && BFX_PAY_COUNTRIES.some(c => c.code === cc)) {
+      $('#depCountry').value = cc;
+      this.syncCountry();
+    }
+    const cur = String(u.preferred_currency || '').toUpperCase();
+    if (cur && BFX_PAY_MIN_WD[cur]) $('#wdCurrency').value = cur;
+    if (dial) {
+      if (!$('#depPhone').value) $('#depPhone').placeholder = dial + '712345678';
+      if (!$('#wdPhone').value) $('#wdPhone').placeholder = dial + '712345678';
+    }
     $('#wdAvail').textContent = fmtMoney(auth.state.liveBalance);
+    this.renderEquiv();
     this.loadHistory();
+  },
+
+  renderEquiv() {
+    const el = $('#walEquiv');
+    if (!el) return;
+    const cur = String((auth.state.user || {}).preferred_currency || 'USD').toUpperCase();
+    const rate = BFX_PAY_RATES[cur];
+    el.textContent = (!rate || cur === 'USD')
+      ? ''
+      : '≈ ' + Math.round(auth.state.liveBalance * rate).toLocaleString('en-US') + ' ' + cur + ' equivalent';
   },
 
   showTab(name) {
@@ -3797,6 +3867,7 @@ const wallet = {
 
   updateBalances() {
     auth.refreshChrome();
+    this.renderEquiv();
     if (typeof demo !== 'undefined') demo.renderBalances();
     const sumLive = $('#sumLive');
     if (sumLive) sumLive.textContent = fmtMoney(auth.state.liveBalance);
@@ -4329,6 +4400,7 @@ const modals = {
       bad = this.setErr('fSuName', 'eSuName', $('#suName').value.trim().length < 2) || bad;
       bad = this.setErr('fSuEmail', 'eSuEmail', !EMAIL_RE.test($('#suEmail').value.trim())) || bad;
       bad = this.setErr('fSuPass', 'eSuPass', $('#suPass').value.length < 8) || bad;
+      bad = this.setErr('fSuCountry', 'eSuCountry', !$('#suCountry').value) || bad;
     }
     if (bad) return;
     const btn = isLogin ? $('#loginSubmit') : $('#signupSubmit');
@@ -4341,7 +4413,7 @@ const modals = {
         if (isLogin) {
           await auth.login($('#loginEmail').value.trim(), $('#loginPass').value);
         } else {
-          await auth.signup($('#suEmail').value.trim(), $('#suPass').value, $('#suName').value.trim());
+          await auth.signup($('#suEmail').value.trim(), $('#suPass').value, $('#suName').value.trim(), $('#suCountry').value);
         }
         this.close('authOverlay');
         form.reset();
